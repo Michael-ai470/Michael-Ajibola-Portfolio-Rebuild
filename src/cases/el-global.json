@@ -1,0 +1,247 @@
+{
+ "slug": "el-global",
+ "name": "El-Global Business",
+ "repo": "https://github.com/Michael-ai470/El-Global-Limited",
+ "linkCommits": true,
+ "live": "https://el-globalbusiness.vercel.app",
+ "headline": "Seven luxury divisions, one site, and tools that do maths",
+ "eyebrow": "Client · Multi-division corporate site · Case study",
+ "intro": "El-Global Business is a private acquisitions group: jets, superyachts, landmark estates, M&A and tokenised assets, split across seven divisions. I took their existing site, rebuilt it page by page, gave every division its own motion and identity on a shared base, and added three working deal tools under El-Business. It took nine days and 15 commits, and ended at 31 pages.",
+ "meta": [
+  [
+   "Role",
+   "Front-end rebuild, motion design and engineering, interactive tools"
+  ],
+  [
+   "Timeline",
+   "11–19 October 2026 (15 commits)"
+  ],
+  [
+   "Stack",
+   "Static HTML, CSS, vanilla JS modules, GSAP 3.15 (ScrollTrigger, CustomEase, SplitText), Lenis, a WebGL page curl, a Python cache-busting script, Vercel"
+  ],
+  [
+   "Scope",
+   "31 pages across Jet-El, El-Access, H&L, The 1%, El&Rock, El-Business and Token-El, plus About and Enquire"
+  ]
+ ],
+ "stats": [
+  [
+   "31",
+   "HTML pages across seven divisions"
+  ],
+  [
+   "54",
+   "files in the motion recipe folder (js/recipes)"
+  ],
+  [
+   "120",
+   "frames in the homepage jet scroll sequence on desktop (61 on phones)"
+  ],
+  [
+   "15.9 → 3.5 MB",
+   "Jet-El hero video after re-encoding at 1080p"
+  ],
+  [
+   "3",
+   "live deal tools: valuation, deal memo, red flag check"
+  ]
+ ],
+ "band": [
+  {
+   "src": "/work/el-global/home-hero-desktop.webp",
+   "device": "desktop"
+  },
+  {
+   "src": "/work/el-global/home-hero-tablet.webp",
+   "device": "tablet"
+  },
+  {
+   "src": "/work/el-global/home-hero-mobile.webp",
+   "device": "mobile"
+  }
+ ],
+ "sections": [
+  {
+   "label": "The brief",
+   "title": "A rebuild, not a blank page",
+   "body": [
+    "El-Global already had a site. My first commit is literally a copy of it, downloaded with HTTrack, so every change after that is a diff against what the client had. The second commit repairs the download: 26 broken template links in the shared header script, saved 404 pages, mirror comments in every file.",
+    "The group sells to a very small audience: people buying private jets, berths, estates and companies. The site had to feel expensive without slowing down, and it had to explain seven different businesses without turning into seven different websites. That was the brief I worked to: keep the content and structure the client knew, and rebuild how it looks, moves and loads."
+   ],
+   "bullets": [],
+   "figure": null,
+   "visual": null,
+   "code": null
+  },
+  {
+   "label": "Structure",
+   "title": "One header, seven identities",
+   "body": [
+    "Every page gets its header, navbar, mobile menu and footer from one script, js/components.js. It works out whether the page sits in a division folder and builds the links from there, so a fix to the navigation is one edit, not 31. The navbar lists all seven divisions plus About and Enquire, and goes transparent over full-screen heroes through a shared helper in js/chrome.js.",
+    "Below that shared base, each division has its own stylesheet (jetel.css, hl.css, op.css, elrock.css, token.css, eb.css, ea.css) and its own page module in js/pages/. One rule kept the type consistent across all of them: type.css loads last on every page, and the emphasised word in any page or section heading is Cormorant Garamond italic in solid gold. I chose solid gold over a gradient on purpose, because a gradient clipped to text can disappear on headings whose letters animate.",
+    "El-Access was the exception. It works like a booking product, so it got its own header with a Back button and its own wordmark, and the shared script injects only the footer there."
+   ],
+   "bullets": [
+    "Shared: components.js (header/footer), chrome.js (overlay nav, preloader), style.css, type.css, site.js (motion every inner page shares)",
+    "Per division: one stylesheet, one page module, one signature motion moment",
+    "Homepage: its own module, js/home.js"
+   ],
+   "figure": {
+    "src": "/work/el-global/home-divisions.webp",
+    "device": "desktop",
+    "caption": "Our Divisions: the pinned side rail that introduces each business. This is where seven divisions become one story."
+   },
+   "visual": null,
+   "code": null
+  },
+  {
+   "label": "Motion system",
+   "title": "One engine, a recipe per idea",
+   "body": [
+    "Before I built any animation I wrote down the rules: a motion engine document and a motion map that lists every section on the site, what it does, and which file drives it. Every animation on the site follows those two documents.",
+    "All motion goes through one function, createMotion in js/motion/core.js. It skips everything under reduced motion, scopes selectors to its section, cleans up after itself, and if a setup throws, it reverts and leaves the content visible. It also re-measures scroll triggers when fonts or lazy images change the page height, so pinned sections don't drift.",
+    "Each effect is a small recipe file. The homepage hero is a 120-frame scroll sequence of a jet. Our Divisions slides in sideways. The Values section redraws a field of dots into each principle's symbol. Inner pages each get one signature moment and at most one pinned section: a fanned card deck on Jet-El, a diagonal wipe diptych on H&L, a 10×10 dot field with one gold dot on The 1%, redaction bars on El&Rock, a tile mosaic of tokenised assets on Token-El."
+   ],
+   "bullets": [],
+   "figure": {
+    "src": "/work/el-global/hl-diptych.webp",
+    "device": "desktop",
+    "caption": "H&L's one pinned section: Hotels, then a diagonal wipe with a gold rim brings in Luxury Real Estate. Each division gets one signature moment like this."
+   },
+   "visual": null,
+   "code": {
+    "file": "el-globalbusiness.com/js/motion/core.js",
+    "lang": "js",
+    "snippet": "    // The try/catch must live inside this callback. An error that escapes it\n    // leaves GSAP's internal context pointer set, and later tweens leak into it.\n    try {\n      run({ intro: first && !late, onCleanup: (fn) => cleanups.push(fn) });\n    } catch (error) {\n      console.warn('[motion] setup failed, showing static content instead.', error);\n      teardown();\n      ctx.revert();\n    }\n    first = false;\n    return teardown;"
+   }
+  },
+  {
+   "label": "Speed",
+   "title": "Expensive-looking, cheap to load",
+   "body": [
+    "A luxury site full of photos and video can easily get heavy. I re-encoded the Jet-El hero video from 15.9 MB to 3.5 MB at 1080p, with its first frame as the poster. I moved every photo off Unsplash's servers into the site as WebP at quality 78, named for what it shows and its width, and each page links the width it actually uses. I self-host Manrope and preload it instead of pulling it from Google Fonts.",
+    "The preloader lifts 800 ms after the DOM is ready and never waits for the full load event, with a 4 second escape if a script stalls. The hero's jet frames only start loading after the window load.",
+    "Caching was its own problem. The site uses ES modules that import each other, and a browser holding an old cached module next to a new one breaks in strange ways. I wrote tools/stamp_versions.py to put a content fingerprint on every script, stylesheet and module import, with a --check mode that has to pass before anything goes up."
+   ],
+   "bullets": [],
+   "figure": null,
+   "visual": null,
+   "code": null
+  },
+  {
+   "label": "El-Business",
+   "title": "Three tools that actually calculate",
+   "body": [
+    "El-Business is the dealmaker's toolkit, and I didn't want it to be a page of promises. Three tools work today. They are deliberately plain: no motion, no preloader, results update as you type. They share one engine, js/eb/tool.js, which handles currency (GBP, USD, EUR, remembered across tools), money fields that read '25m', '2.5bn' or '750k', saving inputs on the device, share links that carry the inputs in the URL, copy, print of the result only, and a result bar pinned to phone screens.",
+    "The valuation tool takes a sector, revenue and EBITDA (or a margin) and returns an indicative enterprise value. The main method is EBITDA times the sector's EV/EBITDA range, adjusted for stage and growth; the cross-check is revenue times the sector's EV/Revenue range. It draws both ranges on one scale, says how much they overlap, and gives a confidence score from how complete the inputs are and how well the two methods agree. With the built-in example (a growth-stage tech company, £25m revenue, £5m EBITDA, 18% growth) it gives £77.3m to £115.9m.",
+    "The deal memo writes an investment memorandum as you type: overview, rationale, terms, risks and a phased timeline spread across the deal length you choose. Anything you leave blank says 'To be confirmed'. It never makes up terms or a valuation.",
+    "The red flag check runs eight checks across five areas: margins, growth, customer concentration, revenue per employee, days to collect and to pay, debt against EBITDA, and team size. A blank field counts as 'not provided', never zero, so a missing number can't raise or clear a flag. The score only averages the areas it could actually check, and a coverage line says how many that was."
+   ],
+   "bullets": [],
+   "figure": {
+    "src": "/work/el-global/tool-valuation.webp",
+    "device": "desktop",
+    "caption": "The valuation tool, prefilled from its own share link: two methods on one scale, their overlap, and a confidence score. It should read £77.3m – £115.9m."
+   },
+   "visual": null,
+   "code": {
+    "file": "el-globalbusiness.com/js/eb/valuation.js",
+    "lang": "js",
+    "snippet": "  // How far the methods agree: the overlap of the two ranges as a share of their span.\n  let agree = 0;\n  if (earn) {\n    const overlap = Math.max(0, Math.min(earn[1], rev[1]) - Math.max(earn[0], rev[0]));\n    const span = Math.max(earn[1], rev[1]) - Math.min(earn[0], rev[0]);\n    agree = span > 0 ? overlap / span : 0;\n  }\n  const inputs = ['company', 'industry', 'geography', 'revenue', 'ebitda', 'growth', 'margin', 'stage'];\n  const filled = inputs.filter((k) => (typeof v[k] === 'number' ? Number.isFinite(v[k]) : !!v[k])).length;\n  const confidence = Math.round(Math.min(95, 35 + (filled / inputs.length) * 35 + agree * 25));"
+   }
+  },
+  {
+   "label": "Honesty in the details",
+   "title": "Forms that tell the truth",
+   "body": [
+    "Going through the old code I found that js/main.js handled every form marked data-ajax by waiting 1.5 seconds, showing 'Message received. A senior advisor will respond within 24 hours', and sending nothing. For a business whose leads are worth this much, that's the worst bug a site can have.",
+    "The new enquiry form really posts to its own action and waits for an answer. A 2xx swaps in a sent panel. Anything else, like no handler, being offline or a 15 second timeout, says so plainly and offers a ready-written email with everything the visitor typed, and the form keeps its contents. A division can arrive already picked from the link (?division=jet-el), so every division's call to action lands in the right place.",
+    "The same idea runs through the tools. The memo marks gaps instead of filling them in, the red flag check won't treat a blank as zero, and the valuation says outright when the margin you typed disagrees with EBITDA divided by revenue."
+   ],
+   "bullets": [],
+   "figure": {
+    "src": "/work/el-global/tool-deal-memo.webp",
+    "device": "desktop",
+    "caption": "The deal memo writes itself as you type. Rationale, terms and risks are left blank here on purpose, so they show 'To be confirmed' instead of invented text."
+   },
+   "visual": null,
+   "code": null
+  },
+  {
+   "label": "Reflection",
+   "title": "What I'd keep",
+   "body": [
+    "The motion map is what made a site this size manageable. With 54 recipe files and seven page modules, being able to look up which file moves a section saved me every time something broke. Many of the hard lessons from this project went on to become the Web Motion Kit, which I extracted from this site afterwards."
+   ],
+   "bullets": [],
+   "figure": {
+    "src": "/work/el-global/tool-red-flag.webp",
+    "device": "desktop",
+    "caption": "The red flag check with the built-in example: debt at 4.6× EBITDA comes back high, and the verdict reads 'Needs attention before going further'."
+   },
+   "visual": null,
+   "code": null
+  }
+ ],
+ "gallery": [
+  {
+   "src": "/work/el-global/nav-mobile.webp",
+   "device": "mobile",
+   "caption": "One navigation for 31 pages, built by a single shared script. Tap #hamburger to open the overlay before capturing."
+  },
+  {
+   "src": "/work/el-global/elrock-valuation.webp",
+   "device": "desktop",
+   "caption": "El&Rock's AI valuation section: the division page leads into the tools rather than only describing them."
+  },
+  {
+   "src": "/work/el-global/eb-hero.webp",
+   "device": "desktop",
+   "caption": "El-Business: 'The Dealmaker's Toolkit', with a numbered row of the tools along the bottom."
+  },
+  {
+   "src": "/work/el-global/tool-red-flag-mobile.webp",
+   "device": "mobile",
+   "caption": "On phones the results sit below the form, so a bar pinned to the bottom of the screen shows the outcome while you type and jumps down to the full report."
+  }
+ ],
+ "challenges": [
+  {
+   "problem": "Hero text flashed on screen, vanished, then animated in.",
+   "cause": "Static HTML paints before scripts run. The intro text showed, then GSAP set its start state (hidden) and played it in.",
+   "fix": "A gate. An inline script at the top of <head> adds a motion-pending class that hides only elements marked data-motion-hide. createMotion opens the gate once GSAP holds them. A 2.5 second failsafe shows them anyway and remembers them, so content already on screen never disappears again. Intro tweens also take lazy: false so they hold their start state from the first frame.",
+   "evidence": "index.html <head> gate script; css/style.css line 1958 (.motion-pending [data-motion-hide]); releaseGate / shownByFailsafe in js/motion/core.js; ported in 365b72b (homepage hero, motion engine port)."
+  },
+  {
+   "problem": "On El&Rock, reloading partway down the page made it jump.",
+   "cause": "The stacked 'deal papers' layout for the process steps was switched on by a class the script added. The browser restores a reload's scroll position before scripts run, so the page got taller after that, and scroll anchoring moved the page.",
+   "fix": "I moved the layout into CSS behind a media query and html.js (a class added by the first script in <head>). The layout is there before the scroll position is restored. The script only adds the motion (.is-stack).",
+   "evidence": "css/elrock.css around line 228 (comment and html.js .er-process-layout rules); rule recorded in docs/motion-map.md 'Rules this project relies on'; introduced in 137f8cb."
+  },
+  {
+   "problem": "Revealed headings had the bottoms of g and y cut off.",
+   "cause": "The line reveal splits headings into lines inside overflow masks. At the headings' tight line height, those masks clip descenders.",
+   "fix": "When the lines finish landing, the heading goes back to plain text (split.revert() in onComplete). The clip only exists during the animation, and plain text reflows properly on resize.",
+   "evidence": "textReveal in js/recipes/text.js (onComplete: () => split.revert()); added in a7258a3."
+  },
+  {
+   "problem": "Some elements moved twice, or lagged behind the scroll.",
+   "cause": "A CSS transition sat on the same property GSAP was animating, so each GSAP frame started a new CSS transition.",
+   "fix": "A project rule: no CSS transition on any element a recipe animates. Where a card needs a hover transition, the recipe animates an inner layer instead (city cards animate .city-card-bg and .city-card-content).",
+   "evidence": "Header comments in css/presence.css, css/why.css, css/ea.css; rule in docs/motion-map.md; city-card inner layers introduced in a7258a3."
+  },
+  {
+   "problem": "Contact forms showed 'Message received' and sent nothing.",
+   "cause": "The legacy js/main.js caught every form[data-ajax] submit, waited 1.5 s with setTimeout, showed a success toast and reset the form. No request was ever sent.",
+   "fix": "Real forms drop data-ajax and use data-enquiry, handled by js/recipes/enquiry-form.js: a real fetch POST with a 15 s timeout, a sent panel only on 2xx, and on failure a plain message plus a prefilled mailto with everything typed.",
+   "evidence": "js/main.js line 390 (the fake handler, still there for legacy forms); js/recipes/enquiry-form.js header and fetch at line 158; added in 137f8cb, reworked in 20c500e."
+  }
+ ],
+ "reflection": {
+  "held_up": "Putting all motion through createMotion, so reduced motion, errors and cleanup are handled in one place, plus the motion map as the record of what moves where. With 54 recipes on 31 pages, those two kept the site readable and fixable.",
+  "hard": "The bugs came from timing, not effects: what the browser paints before scripts run, what it restores on reload, and what CSS and GSAP both try to own. Each one looked like a small visual glitch and took real digging to trace back to its cause.",
+  "next": "The three tools are a solid core. The toolkit page already lists planned tools for each deal stage (Assess, Document, Execute, Integrate, Report) as 'In development', and those are the obvious next step. I'd also retire the rest of the legacy main.js instead of working around it."
+ },
+ "visuals": {}
+}

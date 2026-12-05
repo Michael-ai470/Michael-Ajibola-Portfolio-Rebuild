@@ -1,0 +1,181 @@
+{
+ "slug": "voiceledger",
+ "name": "VoiceLedger AI",
+ "repo": "https://github.com/Michael-ai470/Voiced-Ledger",
+ "linkCommits": true,
+ "live": "https://voiced-ledger.vercel.app",
+ "headline": "Bookkeeping that starts with a WhatsApp voice note",
+ "eyebrow": "Product · Concept and waitlist page · Case study",
+ "intro": "VoiceLedger is a product I designed for traders who sell on credit and keep their debts in a notebook. Before writing any back end, I built the landing page to test one thing: would a market trader trust a WhatsApp bot to keep their books and chase their customers, and would they pay for it?",
+ "meta": [
+  [
+   "Role",
+   "Product concept, copy, interface design and the landing page"
+  ],
+  [
+   "Timeline",
+   "27 July to 2 August 2026 (6 commits)"
+  ],
+  [
+   "Stack",
+   "One static HTML page, hand-written CSS, inline SVG icons, Inter, Vercel"
+  ],
+  [
+   "Scope",
+   "Problem framing, the WhatsApp flow, a pricing test and a waitlist. Pre-launch: there is no back end yet"
+  ]
+ ],
+ "stats": [
+  [
+   "3",
+   "languages planned at launch: English, Pidgin and Yoruba"
+  ],
+  [
+   "₦3,000",
+   "monthly price tested on the waitlist form"
+  ],
+  [
+   "100",
+   "early-access places offered to Lagos and Abuja merchants"
+  ],
+  [
+   "0",
+   "apps to install: it runs inside WhatsApp"
+  ]
+ ],
+ "band": [
+  {
+   "src": "/work/voiceledger/hero-desktop.webp",
+   "device": "desktop"
+  },
+  {
+   "src": "/work/voiceledger/hero-tablet.webp",
+   "device": "tablet"
+  },
+  {
+   "src": "/work/voiceledger/hero-mobile.webp",
+   "device": "mobile"
+  }
+ ],
+ "sections": [
+  {
+   "label": "The problem",
+   "title": "Debt that lives in a torn notebook",
+   "body": [
+    "A lot of small businesses in Nigerian markets sell on trust. A customer takes the lace today and pays the balance next week. The record of that balance is usually a paper notebook, and paper tears, gets wet in the rain or simply goes missing.",
+    "The second problem is social, not technical. Texting a regular customer to ask for money feels awkward, so people put it off, and the balance quietly becomes a loss. Then, at night, someone sits down and adds up the day's sales by hand."
+   ],
+   "bullets": [],
+   "figure": {
+    "src": "/work/voiceledger/proof-desktop.webp",
+    "device": "desktop",
+    "caption": "The comparison section names those three pains in the trader's own words: torn notebooks, the awkward message and the late-night maths."
+   },
+   "visual": null,
+   "code": null
+  },
+  {
+   "label": "The idea",
+   "title": "Meet traders where they already work",
+   "body": [
+    "Every trader I had in mind already runs their business on WhatsApp, and many prefer voice notes to typing. So the product is not an app. You send VoiceLedger a ten-second voice note, in English, Pidgin or Yoruba, such as \"Record N45k lace for Mummy Chinedu, N10k balance\".",
+    "VoiceLedger turns that into a structured record, sends back a branded invoice with your bank details, and later sends your customer a polite reminder for the balance. Three steps, all inside a chat the trader already has open all day."
+   ],
+   "bullets": [],
+   "figure": {
+    "src": "/work/voiceledger/how-tablet.webp",
+    "device": "tablet",
+    "caption": "How it works, on a tablet: three steps from voice note to paid invoice, each with the trader's real wording."
+   },
+   "visual": null,
+   "code": null
+  },
+  {
+   "label": "Decision",
+   "title": "Show the conversation, not a screenshot of an app",
+   "body": [
+    "The hero is a WhatsApp conversation built in HTML and CSS, not an image: the voice note with its waveform, the bot's reply that reads the sale back, and the invoice card with the balance due. It stays sharp on any screen, it can be edited as plain text, and it shows the whole product in one glance.",
+    "I used a familiar example, Mummy Chinedu buying lace with a ₦10,000 balance, because the people I want on the waitlist should recognise their own customers in it."
+   ],
+   "bullets": [],
+   "figure": null,
+   "visual": null,
+   "code": null
+  },
+  {
+   "label": "Decision",
+   "title": "Nothing goes to a customer without the trader's say-so",
+   "body": [
+    "Chasing a debt badly can cost you the customer. So the demo ends on a confirmation step: the trader sees the invoice and the exact reminder first (\"Good afternoon ma, this is a gentle reminder for your ₦10,000 balance\"), checks the customer, balance, tone and channel, and only then dispatches it.",
+    "That one screen does a lot of the trust work. The automation does the remembering and the writing; the trader keeps control of the relationship."
+   ],
+   "bullets": [],
+   "figure": {
+    "src": "/work/voiceledger/demo-desktop.webp",
+    "device": "desktop",
+    "caption": "The demo: the invoice and a polite reminder are prepared, then the trader confirms before anything is sent."
+   },
+   "visual": null,
+   "code": null
+  },
+  {
+   "label": "Validation",
+   "title": "A waitlist that asks the uncomfortable question",
+   "body": [
+    "A list of emails tells you very little. The waitlist asks for a WhatsApp number (the product's only channel), the type of business, and one pricing question: if VoiceLedger recovers at least ₦50,000 of debt for you every month, would you pay ₦3,000 a month?",
+    "The two answers, \"Yes, definitely\" and \"I want to test free first\", split real buyers from the curious before I write a line of back-end code. Limiting the first round to 100 merchants in Lagos and Abuja keeps the first version small enough to support by hand."
+   ],
+   "bullets": [],
+   "figure": {
+    "src": "/work/voiceledger/waitlist-mobile.webp",
+    "device": "mobile",
+    "caption": "The waitlist on a phone: WhatsApp number, business type and the pricing question, sized for one thumb."
+   },
+   "visual": null,
+   "code": null
+  },
+  {
+   "label": "Decision",
+   "title": "Local by default",
+   "body": [
+    "Every detail on the page is written for the people it is for: prices in naira, examples in the way traders actually speak (\"Record N45k lace for Mummy Chinedu, N10k balance\"), a strip naming Lagos traders, Abuja vendors and Port Harcourt artisans, and English, Pidgin and Yoruba named up front.",
+    "The waitlist side repeats the three promises that matter most to this audience: no app to download, their own language, and care with their customers' records under Nigeria's data protection law."
+   ],
+   "bullets": [],
+   "figure": {
+    "src": "/work/voiceledger/waitlist-desktop.webp",
+    "device": "desktop",
+    "caption": "The waitlist on desktop, with the three promises beside the form: no app, local languages, privacy first."
+   },
+   "visual": null,
+   "code": null
+  }
+ ],
+ "gallery": [],
+ "challenges": [
+  {
+   "problem": "A voice-first product is hard to explain on a silent web page.",
+   "cause": "Visitors can't hear a voice note, and a feature list makes the idea sound like every other bookkeeping app.",
+   "fix": "The hero is a WhatsApp conversation built in HTML: the voice note, the bot reading the sale back, and the invoice with the balance due. The whole product is visible in one glance, sharp on any screen.",
+   "evidence": "Hero .phone-frame: voice row, read-back bubble and invoice card"
+  },
+  {
+   "problem": "Automated debt reminders could damage the relationship the trader depends on.",
+   "cause": "Chasing a regular customer badly can cost you the customer, which is why traders avoid asking in the first place.",
+   "fix": "Nothing is sent without the trader's confirmation. The demo shows the invoice and the exact reminder, written politely, with customer, balance, tone and channel checked before dispatch.",
+   "evidence": "#demo: dispatch summary and the Confirm & Dispatch step"
+  },
+  {
+   "problem": "A normal waitlist measures curiosity, not demand.",
+   "cause": "An email address says nothing about whether someone would pay, or whether they run the kind of business the product is for.",
+   "fix": "The form asks for a WhatsApp number (the product's only channel), the business type, and a pricing question: would you pay ₦3,000 a month if VoiceLedger recovers ₦50,000 for you?",
+   "evidence": "#waitlistForm: business type and the validation question"
+  }
+ ],
+ "reflection": {
+  "held_up": "The WhatsApp-first framing and the pricing question. Asking for a WhatsApp number instead of an email matches the product, and the ₦3,000 question turns a waitlist into evidence.",
+  "hard": "Describing a product that isn't built yet in enough detail to test it, while keeping every promise to something I know I can deliver first.",
+  "next": "Build the smallest real version: transcribe a Pidgin voice note, read back the amount and the balance, and let the trader correct it before anything is saved."
+ },
+ "visuals": {}
+}

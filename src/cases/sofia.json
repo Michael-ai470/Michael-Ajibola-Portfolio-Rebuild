@@ -1,0 +1,1220 @@
+{
+ "slug": "sofia",
+ "name": "Sofia",
+ "repo": "https://github.com/Michael-ai470/Sofia",
+ "linkCommits": false,
+ "live": null,
+ "headline": "29 document tools that never keep your credits for nothing",
+ "eyebrow": "Client · AI document platform · Case study",
+ "intro": "Sofia is a Flask app that turns a CV, a business idea or a stack of candidate CVs into a finished document: a rewrite, a cover letter, a business plan, a ranked shortlist. It is priced in naira credits, paid by bank transfer or card, and built for people in Nigeria and the rest of Africa who need documents that will be read by someone who can say no. It is not deployed yet; this is a look at how it is built.",
+ "meta": [
+  [
+   "Role",
+   "Developer: architecture, back end, payments, UI (one small fix came from a collaborator)"
+  ],
+  [
+   "Timeline",
+   "28 Aug – 14 Sep 2026, 11 commits"
+  ],
+  [
+   "Stack",
+   "Python 3, Flask, MySQL, Jinja templates, plain CSS/JS, reportlab, python-docx, pypdf"
+  ],
+  [
+   "Scope",
+   "29 tools across 7 engines, credits and payments, admin panel, PDF/Word export. Not publicly deployed"
+  ]
+ ],
+ "stats": [
+  [
+   "29",
+   "tools defined in one catalogue file"
+  ],
+  [
+   "14",
+   "tools live, 15 marked 'soon' with a waitlist"
+  ],
+  [
+   "3",
+   "AI providers behind one role-based router"
+  ],
+  [
+   "2",
+   "payment gateways, both with signed, idempotent webhooks"
+  ],
+  [
+   "53",
+   "automated tests (credits, money, async jobs, export)"
+  ]
+ ],
+ "band": [],
+ "sections": [
+  {
+   "label": "The problem",
+   "title": "Documents that get read by someone who can say no",
+   "body": [
+    "A lot of people I know lose out because of a document, not because of their ability. The CV that never makes it past a recruiter's first look. The business plan where the numbers don't add up. The grant application that ignores what the funder actually scores. Hiring a consultant to fix these costs money most people don't have, and most AI writing tools give you confident text with made-up numbers in it.",
+    "Sofia is my attempt at a document tool that behaves more like a careful specialist. You upload a CV or fill in a short form, and it gives you back a finished document you can download as PDF or Word. Prices are in naira, payment goes through local rails (bank transfer, card, USSD), and the country lists start with Nigeria, Ghana, Kenya and South Africa."
+   ],
+   "bullets": [
+    "Career & CV: analysis (free), rewrite, cover letter, interview prep, LinkedIn profile",
+    "Recruiter: rank 2–20 CVs against one role, job descriptions, screening questions",
+    "Business Plans: plans, proposals, grant applications, pitch decks, document review, partner research",
+    "Tax, Contracts, Financial Documents and Correspondence: fully specified but marked 'soon'"
+   ],
+   "figure": null,
+   "visual": "catalogue",
+   "code": null
+  },
+  {
+   "label": "What users say",
+   "title": "In their own words",
+   "body": [
+    "Sofia's homepage carries its reviews from one file, testimonials.py, in the same spirit as the tool catalogue: the template reads from it and adding a review is a dict. Each quote talks about a tool that is live, and the lower ratings stay in, so the wall reads like real feedback rather than decoration."
+   ],
+   "bullets": [],
+   "figure": null,
+   "visual": "testimonials",
+   "code": null
+  },
+  {
+   "label": "Product decisions",
+   "title": "Credits, a free first taste, and honest 'soon' cards",
+   "body": [
+    "I went with credits rather than a subscription. Someone applying for jobs needs a burst of documents over a few weeks, not a monthly bill. Packages are 50, 200 and 500 credits, credits never expire, and every new account gets 3 free credits. Each tool has its own price in credits: a LinkedIn profile is 1, a CV rewrite is 3, a full business plan is 8.",
+    "CV Analysis costs nothing and is the only paid-grade tool you can run without an account. It's the way in: you see what Sofia thinks of your CV before you're asked for anything. Anonymous runs are rate-limited harder (5 an hour versus 40 for signed-in users), because a free endpoint is the first thing someone will try to scrape.",
+    "Tools that aren't ready still appear in the grid, greyed out with 'Coming soon', and their page offers a waitlist form instead of a run button. I preferred showing the whole roadmap honestly over hiding half the product. The API refuses to run a 'soon' tool even if someone calls it directly."
+   ],
+   "bullets": [
+    "Pricing card features are computed from catalogue costs, e.g. 'Around 16 CV rewrites', so a price change can't leave the pricing page lying",
+    "Nigerian users are routed to Monnify and everyone else to Paystack, because the fee difference matters at these price points"
+   ],
+   "figure": null,
+   "visual": null,
+   "code": null
+  },
+  {
+   "label": "One catalogue",
+   "title": "Add a tool by adding a dict",
+   "body": [
+    "Everything Sofia offers lives in one file, app/catalog.py. Each tool is a dictionary: slug, name, one-sentence blurb, engine, category, credit cost, whether it allows a free preview, live or soon, an optional badge, an icon and an accent colour. Most importantly it has an inputs list that describes the form.",
+    "The header mega-menu, the homepage grid, the category filters, the tool pages, the credit charge and the engine dispatch all read from this one list. There is a single tool.html template that renders every form from the inputs spec: text, textarea, select, a file-or-paste box, or a multi-file drop zone. Shared fields like 'Your CV', 'Country' and 'Governing law' are defined once and reused.",
+    "Small details in the specs carry product decisions. The tax tools offer a country list without 'Other', because there is no rule set to run against. The contract tools make governing law required, with a hint explaining that a clause that is standard in one country can be void in another."
+   ],
+   "bullets": [],
+   "figure": null,
+   "visual": "form",
+   "code": null
+  },
+  {
+   "label": "Architecture",
+   "title": "Charge in the request, generate in the background",
+   "body": [
+    "The app is meant for shared cPanel hosting under Passenger, and Passenger cuts a request off long before a twelve-section business plan finishes. So POST /api/run/<slug> only does the quick, ordered part: check the tool is live, rate-limit, pull text out of uploads, attach a tax rule set if the tool needs one, charge credits and create the job row. Then it hands the job to a small thread pool and returns 202 straight away.",
+    "The browser polls GET /api/job/<id>, quickly at first and then every five seconds, so a long job doesn't fire off hundreds of requests. A dropped poll isn't treated as a failed job; the client keeps trying before it gives up and points you to your history.",
+    "I used threads instead of Celery because cPanel doesn't give you a reliable long-running worker process. The worker never holds a database connection while the model is thinking. It only borrows one to write the result, so four worker threads can't starve the connection pool.",
+    "Uploads are checked by magic bytes as well as extension, turned into plain text with pypdf or python-docx, and rejected with a clear message if a 'PDF' is really a scanned image with no text. Binary files never reach the model."
+   ],
+   "bullets": [],
+   "figure": null,
+   "visual": "architecture",
+   "code": null
+  },
+  {
+   "label": "Credits",
+   "title": "Charge first, refund on failure, and only once",
+   "body": [
+    "The rule I built the credit system around: take the credits before the AI call and give them back if it fails. Charging afterwards means every timeout or truncated response leaves someone paying for nothing.",
+    "The deduction is one conditional UPDATE, so the balance check and the deduction happen together and two tabs can't both spend the last credits. Refunds work the other way round: first claim the job by moving it out of 'running', and only the caller that wins that update returns the credits. That matters because two things can try to refund the same job: the worker finishing late, and a cron sweeper that refunds jobs stuck past 15 minutes after a restart. If a job finishes after the sweeper has already refunded it, the result is dropped instead of handing over a document the user got their money back for.",
+    "Every movement is written to a credit_ledger table with the balance after it, so the history can always be rebuilt."
+   ],
+   "bullets": [],
+   "figure": null,
+   "visual": null,
+   "code": {
+    "file": "app/credits.py",
+    "lang": "py",
+    "snippet": "            if charge:\n                # Atomic: the balance check and the deduction are one statement.\n                cur.execute(\n                    \"UPDATE users SET credits = credits - %s \"\n                    \"WHERE id = %s AND credits >= %s\",\n                    (cost, user[\"id\"], cost),\n                )\n                if cur.rowcount != 1:\n                    row = query_one(\"SELECT credits FROM users WHERE id = %s\", (user[\"id\"],))\n                    have = row[\"credits\"] if row else 0\n                    raise CreditError(\n                        f\"This uses {cost} credits and you have {have}. Top up to continue.\"\n                    )"
+   }
+  },
+  {
+   "label": "Payments",
+   "title": "The webhook is the record, not the redirect",
+   "body": [
+    "Credits are granted by the gateway's webhook, not by the page the user lands on after paying. Someone who closes the tab after paying should still get what they bought.",
+    "A payment row is written before the gateway is called, with the package's price and credits taken from my own package list. When a webhook arrives, the HMAC-SHA512 signature of the raw body is checked with a constant-time comparison before anything is parsed. Then the amount the gateway reports is compared with what I recorded; a mismatch marks the payment 'mismatch' and grants nothing. Finally the row moves from 'initiated' to 'successful' in a conditional update, and only the caller that wins that update grants credits, so gateway retries are harmless.",
+    "The return page also asks the gateway directly if the webhook hasn't landed yet, so nobody stares at 'pending' after paying. If the gateway can't be reached, it leaves the payment pending and lets the webhook settle it. Webhook routes return 200 for anything they handled, even errors, so gateways don't retry a broken event for hours; only a bad signature gets a 400."
+   ],
+   "bullets": [],
+   "figure": null,
+   "visual": "flow",
+   "code": {
+    "file": "app/payments.py",
+    "lang": "py",
+    "snippet": "    expected = hmac.new(Config.PAYSTACK_SECRET_KEY.encode(),\n                        raw_body, hashlib.sha512).hexdigest()\n    if not hmac.compare_digest(expected, signature or \"\"):\n        raise PaymentError(\"Invalid signature.\", code=\"bad_signature\")\n\n    event = json.loads(raw_body.decode())\n    if event.get(\"event\") != \"charge.success\":\n        return False\n\n    data = event.get(\"data\") or {}\n    return _settle(data.get(\"reference\", \"\"), data.get(\"amount\", 0), \"paystack\")"
+   }
+  },
+  {
+   "label": "AI layer",
+   "title": "Roles instead of models, and a gate on every answer",
+   "body": [
+    "Engine code never names a model. It asks for a role (scoring, writing or reasoning) and providers.py maps each role to a provider and model from an environment variable, such as moonshot:kimi-k2.6 or deepseek:deepseek-v4-flash. Moonshot and DeepSeek share an OpenAI-compatible client; Anthropic has its own. Swapping the writer is one config line, not an edit to seven engines.",
+    "Every answer goes through a quality gate before the user sees it. It's rejected if it's empty, too short, has an unclosed code fence (a sign of truncation), or hedges a figure, e.g. 'roughly ₦4m'. A rejected or failed answer is retried on a fallback provider, but only if the fallback really is a different model. If the fallback fails the gate too, the job fails and the user is refunded. A hedged document is worse than no document.",
+    "The prompts follow the same idea. Every figure has to be Given, Sourced, Derived or Missing, and anything missing is written as [NEEDS INPUT: ...], which stays highlighted in the exported PDF and Word file. On invoices, line totals are added up in Python with Decimal and the model is given the answer. The tax tools won't run at all without a verified rule set for that country and year in the database. That check happens before any charge."
+   ],
+   "bullets": [
+    "The system prompt never changes between requests, so the providers' prompt cache keeps working",
+    "Each job records model, tokens, cached tokens, cost in USD and whether it fell back, for the admin and usage dashboards"
+   ],
+   "figure": null,
+   "visual": null,
+   "code": null
+  },
+  {
+   "label": "Interface",
+   "title": "Plain CSS, no build step",
+   "body": [
+    "The front end is server-rendered Jinja with one stylesheet and one script. No bundler, no hashed filenames. I wrote down why in the deployment notes: on this kind of hosting, failed deploys tend to come from build artefacts that don't match, and none of that can happen when what you upload is what runs.",
+    "The design uses Bricolage Grotesque for headings and DM Sans for body text, an indigo primary with amber, teal, rose, violet and slate as one accent per engine, and four radius steps. The PDF export uses the same palette in code, so a downloaded document looks like it came from the same product. Most of my late commits (UI Perfection, Testimonials Section, Engines placement) were about the homepage grid, pricing cards and getting every engine into the catalogue properly."
+   ],
+   "bullets": [],
+   "figure": null,
+   "visual": "tokens",
+   "code": null
+  }
+ ],
+ "gallery": [],
+ "challenges": [
+  {
+   "problem": "Recruiter and Business tools were marked live, but running one would charge the user and then fail.",
+   "cause": "Before 14 Sep, catalog.py marked 14 tools live but engines.py only had handlers for the 5 Career & CV tools. The rest hit 'not_implemented' in the worker. The refund path gave the credits back, but the tool just didn't work. The 'soon' tools also had empty input specs, so their pages had no form.",
+   "fix": "Wrote handlers for all 29 slugs (E2–E7) with a registry comment that a handler alone doesn't make a tool live; only the catalogue status does. Filled in a real input spec for every 'soon' tool.",
+   "evidence": "Commit 94a4256 'Engines placement': engines.py +754 lines; HANDLERS goes from 5 entries (in 748128d) to 29; catalog.py +197."
+  },
+  {
+   "problem": "Tax tools could have computed a liability from rates the model remembers.",
+   "cause": "A language model will happily give you a tax rate from memory. For tax, that produces a confident, wrong document.",
+   "fix": "Added rulesets.py. Before charging, the request looks up the newest verified rule set for that country and tax year in a rulesets table. The rules are passed to the engine as plain data, and the job records which rule set and version was used. With no verified rule set, the run stops with a clear 409 and nothing is charged. Invoices can proceed without one; they just carry no tax line.",
+   "evidence": "Commit 94a4256: new app/rulesets.py (129 lines); api.py gains rulesets.attach() before open_job()."
+  },
+  {
+   "problem": "Payment initialisation calls were being refused before they reached the gateways.",
+   "cause": "Both gateways sit behind Cloudflare, which answers Python urllib's default 'Python-urllib/3.x' User-Agent with a 403 (error 1010).",
+   "fix": "Added a shared header set with a named Sofia User-Agent and Accept: application/json, merged into every gateway GET and POST.",
+   "evidence": "Commit c0b1a4b 'payments settings updated': app/payments.py +14/−2 (_HEADERS)."
+  },
+  {
+   "problem": "The pricing page showed packages with no price.",
+   "cause": "pricing.html read p.display_price, a key the package data didn't have, so Jinja rendered it as empty.",
+   "fix": "Switched the template to p.price, which for_display() already sets. Dropped the Business 1000 package in the same commit, leaving three packages.",
+   "evidence": "Commit eddc252 'Pricing Fix': templates/pricing.html (1 line), pricing.py −10 lines."
+  },
+  {
+   "problem": "The database startup check couldn't see which tables were present.",
+   "cause": "init_db() read information_schema rows by the key 'table_name'. MySQL can return that column name in a different case, so the dictionary lookup broke.",
+   "fix": "Aliased the column (SELECT table_name AS tbl_name) and read that key. This was a collaborator's commit.",
+   "evidence": "Commit 7751249: app/db.py, 2 lines changed."
+  }
+ ],
+ "reflection": {
+  "held_up": "Putting the whole product in one catalogue file. Going from 5 working tools to 29 specified ones was mostly adding dicts and handlers; the menu, grid, forms, pricing lines and dispatch picked them up without template edits. The charge-first, claim-then-refund pattern also held up, and the tests cover the races it exists for: concurrent overdraw, double refunds, completing after a refund.",
+  "hard": "Money correctness under retries and races. The webhook, the redirect check and the stale-job sweeper can all touch the same rows, so every write that moves money had to be a conditional update that only one caller can win. Getting the AI layer to fail honestly (refund instead of shipping a hedged document) took more thought than the prompts did.",
+  "next": "Deploy it, and set up the job sweeper cron. Clean up the repo: .env files and __pycache__ were committed, and those secrets need rotating and removing from history. Update DEPLOY.md, which still says payments are stubbed. Replace the placeholder testimonials with real ones or remove them before launch. Wrap the payment status claim and the credit grant in a single transaction. Get a practitioner-verified Nigerian rule set so the tax tools can come off 'soon'."
+ },
+ "visuals": {
+  "catalogue": {
+   "caption": "Every tool, straight from app/catalog.py. The menu, homepage grid, forms, credit costs and engine dispatch all read from this one list.",
+   "data": {
+    "engines": {
+     "E1": "Career & CV",
+     "E2": "Recruiter",
+     "E3": "Business Plans",
+     "E4": "Tax & Compliance",
+     "E5": "Contracts",
+     "E6": "Financial Documents",
+     "E7": "Correspondence"
+    },
+    "columns": [
+     "name",
+     "engine",
+     "category",
+     "credits",
+     "status",
+     "badge",
+     "free_preview",
+     "blurb"
+    ],
+    "tools": [
+     [
+      "CV Analysis",
+      "E1",
+      "career",
+      0,
+      "live",
+      "Free",
+      true,
+      "Score your CV against what recruiters actually screen for, and see exactly what is costing you interviews."
+     ],
+     [
+      "CV Rewrite",
+      "E1",
+      "career",
+      3,
+      "live",
+      null,
+      false,
+      "Rewrite every line to lead with the achievement and carry a number. Never invents a thing you did not do."
+     ],
+     [
+      "Cover Letter",
+      "E1",
+      "career",
+      2,
+      "live",
+      null,
+      false,
+      "A letter that opens with why you fit this role, not with how excited you are to apply."
+     ],
+     [
+      "Interview Prep",
+      "E1",
+      "career",
+      2,
+      "live",
+      null,
+      false,
+      "The questions this role will actually ask, answers built from your own evidence, and what to ask them back."
+     ],
+     [
+      "LinkedIn Profile",
+      "E1",
+      "career",
+      1,
+      "live",
+      null,
+      false,
+      "Headline, About section and experience bullets rewritten for how recruiters search."
+     ],
+     [
+      "Rank Candidates",
+      "E2",
+      "recruiting",
+      2,
+      "live",
+      null,
+      false,
+      "Score two to twenty CVs against one role on the same axes, with the line from each CV that justifies the score."
+     ],
+     [
+      "Job Description",
+      "E2",
+      "recruiting",
+      1,
+      "live",
+      null,
+      false,
+      "A JD that describes the job instead of the ideal human, so the right people self-select in."
+     ],
+     [
+      "Screening Questions",
+      "E2",
+      "recruiting",
+      1,
+      "live",
+      null,
+      false,
+      "Questions that separate candidates, each with what a strong answer contains."
+     ],
+     [
+      "Business Plan",
+      "E3",
+      "business",
+      8,
+      "live",
+      null,
+      false,
+      "An investor-ready plan where the use of funds adds up and every projection states the assumption behind it."
+     ],
+     [
+      "Business Proposal",
+      "E3",
+      "business",
+      4,
+      "live",
+      null,
+      false,
+      "For a client or partner, not an investor. Leads with what they gain, and reads as written for them alone."
+     ],
+     [
+      "Grant Application",
+      "E3",
+      "business",
+      4,
+      "live",
+      null,
+      false,
+      "Answers written to the grant's own scoring criteria, in the funder's own vocabulary."
+     ],
+     [
+      "Pitch Deck",
+      "E3",
+      "business",
+      4,
+      "live",
+      "New",
+      false,
+      "Ten to fifteen slides whose only job is earning the next meeting, with speaker notes for each."
+     ],
+     [
+      "Document Review",
+      "E3",
+      "business",
+      3,
+      "live",
+      null,
+      false,
+      "Upload a plan or proposal and get it scored on eight dimensions, with the five weaknesses that cost you most."
+     ],
+     [
+      "Partner Research",
+      "E3",
+      "business",
+      3,
+      "live",
+      null,
+      false,
+      "An intelligence profile on the organisation you want to approach, and the one hook that makes the case."
+     ],
+     [
+      "Tax Obligations",
+      "E4",
+      "tax",
+      1,
+      "soon",
+      "New",
+      false,
+      "Which taxes apply to you and which do not, each with the section of law it comes from."
+     ],
+     [
+      "Tax Computation",
+      "E4",
+      "tax",
+      3,
+      "soon",
+      "New",
+      false,
+      "A line-by-line liability computation with the arithmetic shown and every rate cited to statute."
+     ],
+     [
+      "Tax Calendar",
+      "E4",
+      "tax",
+      1,
+      "soon",
+      null,
+      false,
+      "Every filing and remittance date for your year, with what happens if you miss each one."
+     ],
+     [
+      "Filing Pack",
+      "E4",
+      "tax",
+      2,
+      "soon",
+      null,
+      false,
+      "Your computation mapped onto the actual fields of the actual return, in the order the portal asks."
+     ],
+     [
+      "Notice Explainer",
+      "E4",
+      "tax",
+      2,
+      "soon",
+      null,
+      false,
+      "Upload a letter from the revenue service and get what it demands, by when, and your options in plain English."
+     ],
+     [
+      "Draft Agreement",
+      "E5",
+      "contracts",
+      3,
+      "soon",
+      "New",
+      false,
+      "NDAs, service agreements, contractor terms — drafted for your side, in the shortest enforceable form."
+     ],
+     [
+      "Review Agreement",
+      "E5",
+      "contracts",
+      3,
+      "soon",
+      "New",
+      false,
+      "Clause by clause, what each one does to you, flagged red, amber or green — plus the clauses that are missing."
+     ],
+     [
+      "Clause Explainer",
+      "E5",
+      "contracts",
+      1,
+      "soon",
+      null,
+      false,
+      "Paste a clause you do not understand and see what it actually does in practice."
+     ],
+     [
+      "Invoice",
+      "E6",
+      "finance",
+      0,
+      "soon",
+      "Free",
+      true,
+      "A compliant invoice with the right tax lines, sequential numbering, and totals that reconcile."
+     ],
+     [
+      "Quotation",
+      "E6",
+      "finance",
+      0,
+      "soon",
+      null,
+      true,
+      "A priced quotation with validity dates and terms, ready to convert to an invoice when accepted."
+     ],
+     [
+      "Financial Projections",
+      "E6",
+      "finance",
+      3,
+      "soon",
+      null,
+      false,
+      "Three statements that reconcile, actuals separated from forecast, every growth assumption named."
+     ],
+     [
+      "Statement of Account",
+      "E6",
+      "finance",
+      1,
+      "soon",
+      null,
+      false,
+      "What each customer owes you and how long it has been outstanding."
+     ],
+     [
+      "Business Letter",
+      "E7",
+      "correspondence",
+      1,
+      "soon",
+      null,
+      false,
+      "Formal correspondence that states the ask in the first two sentences."
+     ],
+     [
+      "Investor Update",
+      "E7",
+      "correspondence",
+      1,
+      "soon",
+      "New",
+      false,
+      "Leads with the number, names the problem before the wins, ends with a specific ask."
+     ],
+     [
+      "Difficult Message",
+      "E7",
+      "correspondence",
+      1,
+      "soon",
+      null,
+      false,
+      "Escalations, chasers and bad news — three strategies to choose from, not three tones of the same one."
+     ]
+    ],
+    "accents_by_engine": {
+     "E1": "indigo",
+     "E2": "teal",
+     "E3": "amber",
+     "E4": "rose",
+     "E5": "violet",
+     "E6": "slate",
+     "E7": "indigo"
+    }
+   }
+  },
+  "architecture": {
+   "caption": "The request does the cheap, ordered work and gets out of the way; the worker does the slow part. Money only moves through conditional updates in credits.py.",
+   "data": {
+    "nodes": [
+     {
+      "id": "browser",
+      "label": "Browser",
+      "detail": "tool.html (one template, all 29 forms) + sofia.js polling"
+     },
+     {
+      "id": "catalog",
+      "label": "catalog.py",
+      "detail": "29 tool dicts: costs, status, input specs"
+     },
+     {
+      "id": "api_run",
+      "label": "POST /api/run/<slug>",
+      "detail": "routes/api.py: live check, rate limit"
+     },
+     {
+      "id": "extract",
+      "label": "extract.py",
+      "detail": "PDF/DOCX/TXT to plain text, magic-byte check"
+     },
+     {
+      "id": "rulesets",
+      "label": "rulesets.py",
+      "detail": "verified rule set by country + tax year"
+     },
+     {
+      "id": "credits",
+      "label": "credits.py",
+      "detail": "open_job / complete_job / fail_job"
+     },
+     {
+      "id": "mysql",
+      "label": "MySQL",
+      "detail": "users, jobs, credit_ledger, payments, rulesets, audit_log"
+     },
+     {
+      "id": "worker",
+      "label": "worker.py",
+      "detail": "ThreadPoolExecutor (4 threads default)"
+     },
+     {
+      "id": "engines",
+      "label": "engines.py",
+      "detail": "HANDLERS: one per slug; builds tagged prompt"
+     },
+     {
+      "id": "ai",
+      "label": "ai/kimi.py",
+      "detail": "retry + backoff, quality gate, fallback"
+     },
+     {
+      "id": "providers",
+      "label": "ai/providers.py",
+      "detail": "role -> provider:model from env"
+     },
+     {
+      "id": "moonshot",
+      "label": "Moonshot (Kimi)",
+      "detail": "default for scoring, writing, reasoning"
+     },
+     {
+      "id": "deepseek",
+      "label": "DeepSeek",
+      "detail": "configurable per role"
+     },
+     {
+      "id": "anthropic",
+      "label": "Anthropic (Claude)",
+      "detail": "fallback"
+     },
+     {
+      "id": "api_job",
+      "label": "GET /api/job/<id>",
+      "detail": "running | success | error"
+     },
+     {
+      "id": "export",
+      "label": "export.py",
+      "detail": "PDF (reportlab) + Word (python-docx) from stored Markdown"
+     },
+     {
+      "id": "sweeper",
+      "label": "cron: manage.py sweep-jobs",
+      "detail": "refunds jobs stuck > 15 min"
+     },
+     {
+      "id": "payments",
+      "label": "payments.py",
+      "detail": "initiate / verify / _settle"
+     },
+     {
+      "id": "gateways",
+      "label": "Monnify (NG) / Paystack (others)",
+      "detail": "hosted checkout"
+     },
+     {
+      "id": "webhooks",
+      "label": "routes/webhooks.py",
+      "detail": "HMAC-SHA512 signature check"
+     },
+     {
+      "id": "admin",
+      "label": "Admin panel",
+      "detail": "separate auth: users, credit grants, jobs, rulesets, audit"
+     }
+    ],
+    "edges": [
+     [
+      "catalog",
+      "browser",
+      "renders menu, grid, forms"
+     ],
+     [
+      "browser",
+      "api_run",
+      "multipart form"
+     ],
+     [
+      "api_run",
+      "extract",
+      "uploads to text"
+     ],
+     [
+      "api_run",
+      "rulesets",
+      "tax/finance tools only"
+     ],
+     [
+      "rulesets",
+      "mysql",
+      "read verified rules"
+     ],
+     [
+      "api_run",
+      "credits",
+      "open_job: atomic charge"
+     ],
+     [
+      "credits",
+      "mysql",
+      "users, credit_ledger, jobs"
+     ],
+     [
+      "api_run",
+      "worker",
+      "submit(), return 202"
+     ],
+     [
+      "worker",
+      "engines",
+      "run(tool, inputs)"
+     ],
+     [
+      "engines",
+      "ai",
+      "complete(role=...)"
+     ],
+     [
+      "ai",
+      "providers",
+      "resolve role"
+     ],
+     [
+      "providers",
+      "moonshot",
+      "primary"
+     ],
+     [
+      "providers",
+      "deepseek",
+      "if configured"
+     ],
+     [
+      "ai",
+      "anthropic",
+      "fallback on failure or gate rejection"
+     ],
+     [
+      "worker",
+      "credits",
+      "complete_job / fail_job (refund)"
+     ],
+     [
+      "browser",
+      "api_job",
+      "poll 1s -> 2.5s -> 5s"
+     ],
+     [
+      "api_job",
+      "mysql",
+      "read job"
+     ],
+     [
+      "browser",
+      "export",
+      "download PDF / Word"
+     ],
+     [
+      "sweeper",
+      "credits",
+      "fail_job('stalled')"
+     ],
+     [
+      "browser",
+      "payments",
+      "buy package"
+     ],
+     [
+      "payments",
+      "gateways",
+      "initialise checkout"
+     ],
+     [
+      "gateways",
+      "webhooks",
+      "charge.success / SUCCESSFUL_TRANSACTION"
+     ],
+     [
+      "webhooks",
+      "payments",
+      "_settle()"
+     ],
+     [
+      "payments",
+      "credits",
+      "grant()"
+     ],
+     [
+      "admin",
+      "credits",
+      "manual grant (audited)"
+     ]
+    ]
+   }
+  },
+  "flow": {
+   "caption": "Credits come from the signed webhook, guarded three ways: signature, amount and a status change only one caller can win.",
+   "data": {
+    "steps": [
+     {
+      "n": 1,
+      "title": "Pick a package",
+      "detail": "Starter 50 credits ₦2,500 · Pro 200 credits ₦4,500 · Business 500 credits ₦10,000 (pricing.py). Amounts stored in kobo as integers."
+     },
+     {
+      "n": 2,
+      "title": "Route the gateway",
+      "detail": "gateway_for(country): Nigeria goes to Monnify, everyone else (or unknown) to Paystack."
+     },
+     {
+      "n": 3,
+      "title": "Write the payment row first",
+      "detail": "payments row with a random 'sofia_' reference, package, credits, amount, status 'initiated', before any gateway call."
+     },
+     {
+      "n": 4,
+      "title": "Hosted checkout",
+      "detail": "User pays on the gateway's page (Monnify: transfer, card, USSD; Paystack: card)."
+     },
+     {
+      "n": 5,
+      "title": "Webhook arrives",
+      "detail": "HMAC-SHA512 of the raw body compared in constant time with the signature header. Bad signature returns 400; nothing is parsed."
+     },
+     {
+      "n": 6,
+      "title": "Filter the event",
+      "detail": "Only charge.success (Paystack) or SUCCESSFUL_TRANSACTION (Monnify) continue; others return 200 'ignored'."
+     },
+     {
+      "n": 7,
+      "title": "Check the amount",
+      "detail": "Gateway amount must equal the amount recorded in step 3, otherwise status becomes 'mismatch' and nothing is granted."
+     },
+     {
+      "n": 8,
+      "title": "Claim the payment",
+      "detail": "UPDATE ... SET status='successful' WHERE id=? AND status='initiated'. Retries and duplicates lose this and stop."
+     },
+     {
+      "n": 9,
+      "title": "Grant credits",
+      "detail": "credits.grant() adds the package credits and writes a credit_ledger row with reason 'purchase:<package>' and the reference."
+     },
+     {
+      "n": 10,
+      "title": "Redirect check (backup)",
+      "detail": "On return, verify() reads the row; if still pending it asks the gateway and settles via the same _settle(). Gateway unreachable leaves it pending for the webhook."
+     }
+    ]
+   }
+  },
+  "form": {
+   "caption": "The Business Plan form (8 credits) as declared in catalog.py. tool.html builds this and every other tool's form from data like this.",
+   "data": {
+    "tool": "Business Plan",
+    "slug": "business-plan",
+    "credits": 8,
+    "fields": [
+     {
+      "key": "business_name",
+      "type": "text",
+      "label": "Business name",
+      "required": true
+     },
+     {
+      "key": "industry",
+      "type": "text",
+      "label": "Industry",
+      "required": true
+     },
+     {
+      "key": "country",
+      "type": "select",
+      "label": "Country",
+      "required": true,
+      "options": [
+       "Nigeria",
+       "Ghana",
+       "Kenya",
+       "South Africa",
+       "United Kingdom",
+       "Other"
+      ]
+     },
+     {
+      "key": "stage",
+      "type": "select",
+      "label": "Stage",
+      "required": true,
+      "options": [
+       "Idea",
+       "Pre-revenue",
+       "Revenue-generating",
+       "Scaling"
+      ]
+     },
+     {
+      "key": "funding_amount",
+      "type": "text",
+      "label": "Funding sought",
+      "required": true
+     },
+     {
+      "key": "use_of_funds",
+      "type": "textarea",
+      "label": "How you will spend it",
+      "rows": 3,
+      "required": false
+     },
+     {
+      "key": "description",
+      "type": "textarea",
+      "label": "What does the business do?",
+      "rows": 5,
+      "required": true,
+      "hint": "The problem, who you serve, what makes you different. Specificity is what makes the plan strong."
+     }
+    ]
+   }
+  },
+  "tokens": {
+   "caption": "Design tokens from app/static/css/sofia.css :root, verbatim. Each engine gets one accent; export.py reuses the same hex values for PDFs.",
+   "data": {
+    "colors": {
+     "--indigo-50": "#EEF0FF",
+     "--indigo-100": "#E0E3FF",
+     "--indigo-300": "#A5AEFF",
+     "--indigo-500": "#4F46E5",
+     "--indigo-600": "#4338CA",
+     "--indigo-700": "#3730A3",
+     "--amber-50": "#FFF8EB",
+     "--amber-100": "#FEEFC7",
+     "--amber-500": "#F59E0B",
+     "--amber-600": "#D97706",
+     "--teal-50": "#ECFDF6",
+     "--teal-500": "#0D9488",
+     "--rose-50": "#FFF1F2",
+     "--rose-500": "#E11D48",
+     "--violet-50": "#F5F3FF",
+     "--violet-500": "#7C3AED",
+     "--slate-50": "#F1F5F9",
+     "--slate-500": "#475569",
+     "--bg": "#FCFCFD",
+     "--surface": "#FFFFFF",
+     "--raised": "#F7F8FA",
+     "--border": "#E4E6EC",
+     "--border-strong": "#CFD2DC",
+     "--ink": "#14151A",
+     "--ink-2": "#43464F",
+     "--ink-3": "#6B6F7B",
+     "--ink-4": "#9A9EA9",
+     "--ok": "#067647",
+     "--ok-bg": "#ECFDF3",
+     "--warn": "#B54708",
+     "--warn-bg": "#FFFAEB",
+     "--err": "#B42318",
+     "--err-bg": "#FEF3F2"
+    },
+    "radii": {
+     "--r-sm": "8px",
+     "--r": "12px",
+     "--r-lg": "16px",
+     "--r-xl": "22px"
+    },
+    "fonts": {
+     "--font-display": "\"Bricolage Grotesque\", \"Segoe UI\", system-ui, sans-serif",
+     "--font-body": "\"DM Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif",
+     "--font-mono": "ui-monospace, \"SF Mono\", Menlo, Consolas, monospace"
+    },
+    "layout": {
+     "--wrap": "1180px",
+     "--header-h": "68px (60px on mobile)",
+     "--ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+    },
+    "heading_style": "h1–h4: display font, weight 600, line-height 1.15, letter-spacing -0.02em"
+   }
+  },
+  "testimonials": {
+   "caption": "",
+   "data": {
+    "items": [
+     {
+      "name": "Adaeze Nwosu",
+      "role": "Final-year student",
+      "rating": 5,
+      "quote": "Ran the free analysis expecting a sales pitch at the end. Instead I got a list of three things on my CV that were quietly costing me, and a score I could argue with. Fixed two of them that same night."
+     },
+     {
+      "name": "Blessing Etim",
+      "role": "Job seeker",
+      "rating": 5,
+      "quote": "Free analysis, no account, no card. I checked because I did not believe it. That alone earned my trust."
+     },
+     {
+      "name": "Emeka Nwachukwu",
+      "role": "Founder",
+      "rating": 5,
+      "quote": "The part that convinced me was the assumptions register at the end of my business plan. Every projection said what it was resting on, so when an investor asked where a figure came from I could answer without guessing. I sat with a plan I wrote myself last year afterwards, and the difference was uncomfortable to look at."
+     },
+     {
+      "name": "Halima Abubakar",
+      "role": "Career changer",
+      "rating": 5,
+      "quote": "Moving from teaching into project work meant every cover letter I wrote sounded like an apology for my background. The one Sofia drafted opened with why the switch made sense for the role. That reframing was the whole thing I had been missing."
+     },
+     {
+      "name": "Funmilayo Ojo",
+      "role": "HR officer",
+      "rating": 4,
+      "quote": "We had one opening and a stack of CVs with no fair way to compare them. Scoring them on the same axes took the argument out of the room, because every score came with the line from the CV that justified it. The twenty file limit means we split the bigger batches, but it still saved us two afternoons."
+     },
+     {
+      "name": "Peter Adeyinka",
+      "role": "Sales executive",
+      "rating": 5,
+      "quote": "Three applications went out in one evening, each with its own letter, none of them recycled. Before this I managed one a week, because writing the letter was the wall."
+     },
+     {
+      "name": "Amarachi Obi",
+      "role": "Returning professional",
+      "rating": 5,
+      "quote": "Six years out of paid work while I raised my children, and I had no idea how to present that. The rewrite did not hide the gap or dress it up. It put my actual responsibilities in language that stands next to anyone else's, and left me a short list of numbers to go and find. I found four of them."
+     },
+     {
+      "name": "Aisha Mohammed",
+      "role": "Customer support lead",
+      "rating": 5,
+      "quote": "Scored my CV, told me it would likely be filtered before a human ever saw it, and showed exactly which formatting choices were doing it. Nobody had ever explained that to me before."
+     },
+     {
+      "name": "Ibrahim Sanusi",
+      "role": "NYSC corper",
+      "rating": 5,
+      "quote": "Honestly, I thought it would pad my experience with words I never earned. It did the opposite. Every bullet still describes work I actually did, only written so the achievement comes first. My service year finally reads like it counted for something."
+     },
+     {
+      "name": "Ngozi Eze",
+      "role": "Startup co-founder",
+      "rating": 5,
+      "quote": "Twelve slides, with speaker notes on each one. The notes are what I did not expect and what I use most, because they tell me what the slide is meant to do rather than what to read aloud. We took it to a demo day and got a second conversation."
+     },
+     {
+      "name": "Oluwaseun Balogun",
+      "role": "Self-taught developer",
+      "rating": 4,
+      "quote": "Useful for the headline and the About section more than anything else. It rewrote mine around the words recruiters search for instead of the ones I happened to like. Took two runs to land a version that still sounded like me, so budget a credit for the second attempt."
+     },
+     {
+      "name": "Uchenna Madu",
+      "role": "First-time job seeker",
+      "rating": 5,
+      "quote": "Signing up came with three credits, enough to try the rewrite before deciding whether to pay for anything. By the time I bought a pack I already knew what I was getting."
+     },
+     {
+      "name": "Suleiman Musa",
+      "role": "Operations manager",
+      "rating": 5,
+      "quote": "Put an old proposal through the review before sending it anywhere. Eight dimensions scored, and the five weaknesses it flagged were the exact things a colleague had been hinting at for months without saying plainly. Reading it laid out like that was humbling and useful."
+     },
+     {
+      "name": "Zainab Yakubu",
+      "role": "Fresh graduate",
+      "rating": 3,
+      "quote": "Questions it predicted for my interview were close to what I was actually asked, and that part earned its credits. Where it fell short for me was the answers, which lean on evidence from your CV, and mine is thin. Not really the tool's fault. Still worth knowing if you are starting out with little to draw on."
+     },
+     {
+      "name": "Obinna Chukwu",
+      "role": "Agency owner",
+      "rating": 5,
+      "quote": "Credits do not expire, which matters when the work arrives in waves. I bought a pack in a busy month and still had some left when the next proposal came around. No subscription renewing quietly in the background."
+     },
+     {
+      "name": "Rukayat Lawal",
+      "role": "Recruitment consultant",
+      "rating": 5,
+      "quote": "Screening questions that arrive with a note on what a strong answer contains. That second half is the useful part, because it means whoever sits in for me can score the call the same way I would."
+     },
+     {
+      "name": "Chinedu Okereke",
+      "role": "Small business owner",
+      "rating": 5,
+      "quote": "Recommended it to two people already. The proposal it built for a client read as though it was written for that company alone, not lifted off a template with the name swapped."
+     },
+     {
+      "name": "Yusuf Bello",
+      "role": "Postgraduate applicant",
+      "rating": 4,
+      "quote": "Answers came back mapped to the grant's own scoring criteria, which is the part I would never have thought to do myself. It does ask for a lot of detail up front though. Give it a rushed brief and you get a general answer back."
+     },
+     {
+      "name": "Fatima Garba",
+      "role": "Bank officer",
+      "rating": 5,
+      "quote": "Quietly one of the more useful things I have paid for this year. My CV and my LinkedIn profile now say the same thing about me, which sounds small until you realise mine had been telling two different stories."
+     },
+     {
+      "name": "Kelechi Anyanwu",
+      "role": "Programme lead",
+      "rating": 4,
+      "quote": "One angle we had genuinely not considered came out of the profile it built on an organisation we wanted to approach. Some of the background sat broad rather than deep, so treat it as a starting brief and not a finished dossier. It got us into the room."
+     },
+     {
+      "name": "Grace Aondoakaa",
+      "role": "Programme coordinator",
+      "rating": 5,
+      "quote": "Small thing that mattered to me: the documents download properly formatted, so I was not spending another hour fixing spacing in Word before sending anything out. The work ends where it should."
+     },
+     {
+      "name": "Daniel Okonkwo",
+      "role": "Career changer",
+      "rating": 4,
+      "quote": "Good, with one caveat worth saying out loud. It will not invent experience for you, so if you are switching fields the rewrite can only reframe what is already there. That was the right call and also the hard truth I needed. I stopped waiting for a tool to fix a gap that only time and projects will fix."
+     },
+     {
+      "name": "Tunde Ajayi",
+      "role": "Recruiter",
+      "rating": 5,
+      "quote": "What surprised me was the job description coming back shorter than what I usually write. It described the role instead of listing an impossible person, and we got fewer applications but better ones."
+     },
+     {
+      "name": "Modupe Ilesanmi",
+      "role": "Teacher",
+      "rating": 3,
+      "quote": "Solid for the CV work. I came looking for help with a tenancy agreement and those tools are still marked as coming soon, which is fair enough, but it was not obvious to me until I clicked through. What I did use was good. I am waiting on the rest."
+     },
+     {
+      "name": "Chiamaka Iheanacho",
+      "role": "Marketing manager",
+      "rating": 5,
+      "quote": "Practised with the questions it generated the night before, and two of them came up almost word for word. Walking in having already said my answers out loud once made more difference than any amount of rereading the job description."
+     },
+     {
+      "name": "Abdulrahman Tijani",
+      "role": "Logistics coordinator",
+      "rating": 4,
+      "quote": "My CV scored lower than I expected and my first reaction was to argue with it. Then I read the findings properly and every one of them was fair. It took me a week to stop sulking and act on it, which is on me rather than the tool."
+     },
+     {
+      "name": "Temitope Adeyemi",
+      "role": "Recruiter",
+      "rating": 5,
+      "quote": "Comparing candidates used to depend on whichever CV I read when I was freshest. Now the first and the last are scored the same way, and I can show a hiring manager the exact line behind every number. That conversation got much shorter."
+     },
+     {
+      "name": "Musa Danjuma",
+      "role": "Poultry farm owner",
+      "rating": 5,
+      "quote": "Took the plan to a cooperative for a loan and they asked where the feed cost projection came from. It was written down right there in the assumptions. I have never been able to answer a question like that on the spot before."
+     },
+     {
+      "name": "Ifeoma Udeh",
+      "role": "University lecturer",
+      "rating": 4,
+      "quote": "Applying for research funding means answering the same question in four slightly different ways, and I always ran out of patience by the last one. These drafts held their quality to the end. I still rewrote sections in my own voice, which I would advise anyone to do."
+     },
+     {
+      "name": "Segun Oyelaran",
+      "role": "Product designer",
+      "rating": 5,
+      "quote": "Before sending a portfolio brief to a client I ran it through the review. It told me the opening spent three paragraphs on me and none on them. Obvious once said, invisible while I was writing it."
+     },
+     {
+      "name": "Hauwa Aliyu",
+      "role": "Nurse",
+      "rating": 5,
+      "quote": "Nursing experience does not translate itself into the language other employers use. The rewrite kept every fact exactly as it was and changed only how it was framed. That was the bridge I could not build on my own."
+     },
+     {
+      "name": "Chukwuma Nnaji",
+      "role": "Tech recruiter",
+      "rating": 5,
+      "quote": "Writing job descriptions was the part of my week I quietly dreaded. Now I hand over the team context and get back something that describes the actual work."
+     },
+     {
+      "name": "Bukola Ogundipe",
+      "role": "NYSC corper",
+      "rating": 3,
+      "quote": "Mixed feelings, honestly. The CV work was strong and I would pay for it again. My first cover letter came back accurate but flat, and it only improved once I gave it a proper job description instead of the two lines I had pasted in. What you put in decides what you get here."
+     },
+     {
+      "name": "Emmanuel Ityavyar",
+      "role": "Cooperative secretary",
+      "rating": 5,
+      "quote": "Our cooperative had been turned down twice with a proposal I wrote myself. The version I built here led with what the partner stood to gain rather than what we needed. The third attempt went differently."
+     },
+     {
+      "name": "Rahmat Adebayo",
+      "role": "Fashion entrepreneur",
+      "rating": 5,
+      "quote": "Fifteen slides, and I understood why each one existed. The speaker notes stopped me improvising in front of people whose time I had asked for."
+     },
+     {
+      "name": "Godwin Umoh",
+      "role": "Civil engineer",
+      "rating": 4,
+      "quote": "Prep questions were sharp, and the angles it suggested on my own projects were genuinely useful. What it cannot do is give you presence in the room. Worth being honest with yourself about which of those two is your actual problem."
+     },
+     {
+      "name": "Nnenna Okoli",
+      "role": "HR generalist",
+      "rating": 5,
+      "quote": "Handed the screening questions to a colleague covering for me while I travelled. She scored the calls the way I would have, because the note on what a strong answer contains came with them. No handover meeting needed."
+     },
+     {
+      "name": "Sadiq Bappah",
+      "role": "MBA applicant",
+      "rating": 5,
+      "quote": "Every letter I wrote before this one opened by telling people how passionate I was. Reading them back now is painful. This starts with the fit and gets to the point while someone is still reading."
+     },
+     {
+      "name": "Precious Ekanem",
+      "role": "Customer service officer",
+      "rating": 5,
+      "quote": "Nothing was asked of me before it gave me something useful. No card, no long form, just the analysis and a clear picture of what was wrong. I signed up afterwards because it had already earned that."
+     },
+     {
+      "name": "Victor Osagie",
+      "role": "Agency strategist",
+      "rating": 5,
+      "quote": "Research on a prospective partner that would have cost me a full morning came back in minutes, organised around what we could actually offer them. I checked the important claims myself, which anyone should, and the shape of it held up."
+     }
+    ]
+   }
+  }
+ }
+}

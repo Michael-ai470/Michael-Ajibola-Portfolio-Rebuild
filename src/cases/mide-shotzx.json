@@ -1,0 +1,241 @@
+{
+ "slug": "mide-shotzx",
+ "name": "Mide Shotzx",
+ "repo": "https://github.com/Michael-ai470/Mide-Shotzx",
+ "linkCommits": true,
+ "live": "https://mide-shotzx.vercel.app",
+ "headline": "A photo studio site that never shows a blurry photo",
+ "eyebrow": "Client · Photography & film studio website · Case study",
+ "intro": "Mide Shotzx is a photography and film studio in Akure, Nigeria. I built their first site in mid-2025, then rebuilt it in October 2026 as a dark, editorial portfolio where the photographs and films do the selling. The rebuild had one rule I kept coming back to: no image or film is ever drawn larger than the file it came from.",
+ "meta": [
+  [
+   "Role",
+   "Design, front-end build and motion."
+  ],
+  [
+   "Timeline",
+   "First version 27 Jun to 14 Jul 2025 (46 commits). Redesign and mobile motion fix shipped 29 Oct 2026."
+  ],
+  [
+   "Stack",
+   "Static HTML, one CSS design system, plain JavaScript modules, GSAP + ScrollTrigger + SplitText and Lenis via my Web Motion Kit, Formspree, Vercel"
+  ],
+  [
+   "Scope",
+   "Six pages: home, portfolio, films, services and pricing, about, contact"
+  ]
+ ],
+ "stats": [
+  [
+   "56",
+   "photographs in a filterable portfolio, each with a srcset"
+  ],
+  [
+   "11",
+   "films, each with a native-size poster and a 6-second preview"
+  ],
+  [
+   "6",
+   "pages, no build step, one JS module per page"
+  ],
+  [
+   "2,112 → 1,149",
+   "lines of CSS, 2025 version vs 2026 design system"
+  ]
+ ],
+ "band": [
+  {
+   "src": "/work/mide-shotzx/hero-desktop.webp",
+   "device": "desktop"
+  },
+  {
+   "src": "/work/mide-shotzx/hero-tablet.webp",
+   "device": "tablet"
+  },
+  {
+   "src": "/work/mide-shotzx/hero-mobile.webp",
+   "device": "mobile"
+  }
+ ],
+ "sections": [
+  {
+   "label": "The brief",
+   "title": "A studio whose work was being let down by its website",
+   "body": [
+    "The studio shoots portraits, couples, families, brand content and traditional weddings, and cuts short films from the same sessions. The site links out to their Instagram, TikTok and WhatsApp, and its job is simple: make the work look as good as it does on the photographer's own screen, show clear prices, and make booking easy.",
+    "My 2025 version did not manage that. It was a template-style dark site with Font Awesome icon cards, a light/dark toggle, a three-image carousel and a gallery of ten raw videos. The hero was a single 960×1280 portrait used as a full-width background and scaled up a further 10%, so on a laptop the first thing anyone saw was soft."
+   ],
+   "bullets": [
+    "Show photographs and films at full quality on every screen",
+    "Publish starting prices, so the first message is a booking, not a price check",
+    "Never lose an enquiry, even if the form service fails"
+   ],
+   "figure": null,
+   "visual": null,
+   "code": null
+  },
+  {
+   "label": "Decision",
+   "title": "Darkroom editorial: near-black, paper white, one saffron accent",
+   "body": [
+    "I dropped the theme toggle and committed to one look. The tokens at the top of styles.css set a warm near-black (#0c0b0a), a paper white (#efe9df) and a single saffron accent (#f2b33d) for buttons, labels and focus rings. Instrument Serif carries the headlines in large, tight, italic-accented lines; Inter Tight does the reading. A static SVG film-grain layer sits over everything at 6% opacity, which costs one paint.",
+    "The stylesheet is numbered by component, 1 to 20, from tokens and base through the hero, side rail, films, portfolio grid and pricing to reduced motion. The 2025 file had 81 separate light-mode overrides; the new one has none, because there is only one theme to maintain."
+   ],
+   "bullets": [],
+   "figure": {
+    "src": "/work/mide-shotzx/services-index-desktop.webp",
+    "device": "desktop",
+    "caption": "The services index: serif headings, hairline rules and the saffron accent doing the editorial work."
+   },
+   "visual": null,
+   "code": null
+  },
+  {
+   "label": "Decision",
+   "title": "A hero made of four photographs instead of one stretched one",
+   "body": [
+    "Most of the studio's older photos are 960×1280 portraits. No single one of them can fill a 1440 px wide screen without blurring. So the home hero became a contact sheet: four portraits edge to edge, each at roughly its own scale. Below 1100 px it drops to two panels, below 640 px to one, so a phone still gets a full-screen photo at native sharpness.",
+    "Each panel holds two frames. On load the panels wipe up in turn while the photos settle from a slight zoom, then the headline rises line by line. Every 5.2 seconds one panel cross-fades to its second frame, and the timer pauses when the hero is off screen or the tab is hidden. On scroll the panels drift at different speeds, but never further than the 10% overhang the CSS gives them, so an edge never shows."
+   ],
+   "bullets": [],
+   "figure": null,
+   "visual": null,
+   "code": null
+  },
+  {
+   "label": "Engineering",
+   "title": "No build step, one module per page, motion that can fail safely",
+   "body": [
+    "The site is plain files on Vercel. Each page loads one module (home.js, portfolio.js, films-page.js and so on) that runs its hero intro first, then the shared initSite() for the navbar, mobile menu, Lenis smooth scroll and section reveals. All motion goes through createMotion() from my Web Motion Kit, which skips the setup entirely under reduced motion and reverts everything it created if a recipe throws.",
+    "Hero text is the only thing hidden before scripts run, and only via a data-motion-hide gate in the head. If GSAP has not loaded after 2.5 seconds, a failsafe shows it anyway. With JavaScript off the site is a complete, readable page: the selected-work rail becomes a native swipe row and the contact form posts the ordinary way."
+   ],
+   "bullets": [
+    "Vercel headers cache images and videos for 30 days and the vendored GSAP files for a year",
+    "Every <img> has width, height and a 20 px blurred WebP placeholder painted underneath, so nothing shifts as it loads"
+   ],
+   "figure": null,
+   "visual": null,
+   "code": null
+  },
+  {
+   "label": "Engineering",
+   "title": "A films wall that respects each film's resolution",
+   "body": [
+    "The films range from 352p to 720p and come in portrait and landscape. I laid them out as a justified wall: each card's flex-grow is its aspect ratio, so every card in a row shares a height, and a max-width tied to the film's own width stops any card stretching past its source. The player does the same thing, capping the video at 1.25× the film's width.",
+    "Nothing heavy loads up front. Cards show a native-size poster; a short muted preview loop loads on hover on desktop, or when 65% of the card is in view on touch screens. The full film only downloads when someone presses play. Previews stay off under reduced motion and data saver."
+   ],
+   "bullets": [],
+   "figure": {
+    "src": "/work/mide-shotzx/films-grid-desktop.webp",
+    "device": "desktop",
+    "caption": "The justified films wall: portrait and landscape films share row heights without exceeding their own resolution."
+   },
+   "visual": null,
+   "code": {
+    "file": "styles.css",
+    "lang": "css",
+    "snippet": "/* One justified wall: every card in a row shares a height, because each card grows in\n   proportion to its own aspect ratio (--r = width / height). The base row height keeps\n   every film at or under its native resolution (--w), and the cap stops a film left\n   alone on a row from stretching past it. */\n.films-grid { display: flex; flex-wrap: wrap; gap: clamp(28px, 3vw, 40px) var(--gap); }\n.films-grid .film { flex: var(--r) 1 calc(var(--r) * 250px); min-width: 0; max-width: calc(var(--w) * 1.1px); }\n@media (max-width: 600px) {\n  .films-grid .film { flex-basis: 100%; }\n  .films-grid .film[data-vertical] { flex: 1 1 40%; max-width: calc(50% - var(--gap) / 2); }\n}"
+   }
+  },
+  {
+   "label": "Problem & fix",
+   "title": "The signature motion was missing on phones",
+   "body": [
+    "The home page's \"Five ways we tell a story\" section is a side rail: the section holds while five stories slide in from the right, with a counter, caption and progress line. At launch I followed my motion kit's general rule that phones never pin, so below 900 px the rail did not run and phones got a plain swipe row. Phones are where Instagram and WhatsApp links open, so the section that carries the work was missing from the screens most likely to arrive.",
+    "The redesign went live that morning; that night I removed the 900 px condition and gave narrow screens their own stacked stage: two frames on top, words underneath. The recipe already measured the track and wrote it to a --rail-avail variable, so the CSS sizes the frames from that, and on short phones (under 740 px tall) the paragraph drops out so the stage never overflows. The rail uses sticky positioning and svh units rather than a pinned transform, which is why it holds steady when the mobile address bar moves."
+   ],
+   "bullets": [],
+   "figure": {
+    "src": "/work/mide-shotzx/rail-mobile.webp",
+    "device": "mobile",
+    "caption": "The mobile motion fix: the held side-rail stage, stacked, with frames sized from --rail-avail. Scroll a little past the section top so a story is mid-slide."
+   },
+   "visual": null,
+   "code": null
+  },
+  {
+   "label": "Problem & fix",
+   "title": "Enquiries that could disappear",
+   "body": [
+    "The 2025 contact form posted straight to Formspree, sent people off the site, and had no labels and an optional email field. If the post failed, the enquiry was gone. The new form validates in place with a message under each field, posts with fetch and waits up to 15 seconds. If that fails for any reason (offline, blocked, too slow), everything typed stays in the form and a link appears that opens a ready-written email with the same details. A ?service= parameter from the services page preselects the shoot type."
+   ],
+   "bullets": [],
+   "figure": {
+    "src": "/work/mide-shotzx/contact-mobile.webp",
+    "device": "mobile",
+    "caption": "The booking form with labelled fields and inline errors; a failed send falls back to a pre-written email."
+   },
+   "visual": null,
+   "code": {
+    "file": "js/contact.js",
+    "lang": "js",
+    "snippet": "const controller = new AbortController();\nconst timer = setTimeout(() => controller.abort(), TIMEOUT);\nlet ok = false;\ntry {\n  const response = await fetch(form.action, {\n    method: 'POST',\n    body: new FormData(form),\n    headers: { Accept: 'application/json' },\n    signal: controller.signal,\n  });\n  ok = response.ok;\n} catch {\n  ok = false; // offline, blocked or too slow\n}"
+   }
+  },
+  {
+   "label": "Decision",
+   "title": "Prices on the page and a portfolio you can filter and share",
+   "body": [
+    "The services page lists starting rates (from ₦50,000 for a portrait session) and a short \"Before you book\" section. The portfolio has six category filters whose state lives in the URL hash, so the studio can send someone portfolio.html#couples. Clicking a photo opens a full-screen viewer with keyboard and swipe navigation that preloads the next and previous originals, and shows the thumbnail blurred underneath while the full JPEG arrives."
+   ],
+   "bullets": [],
+   "figure": {
+    "src": "/work/mide-shotzx/portfolio-filters-desktop.webp",
+    "device": "desktop",
+    "caption": "Six shareable category filters over the 56-photo grid."
+   },
+   "visual": null,
+   "code": null
+  }
+ ],
+ "gallery": [
+  {
+   "src": "/work/mide-shotzx/rail-desktop.webp",
+   "device": "desktop",
+   "caption": "The selected-work rail on desktop: two frames take two thirds of the width, counter and progress line underneath."
+  },
+  {
+   "src": "/work/mide-shotzx/pricing-tablet.webp",
+   "device": "tablet",
+   "caption": "Starting rates published on the page, so the first message is a booking."
+  }
+ ],
+ "challenges": [
+  {
+   "problem": "The home hero looked soft on laptops and desktops.",
+   "cause": "In 2025 the hero was one 960×1280 portrait used as a full-width CSS background with transform: scale(1.1), so it was upscaled well past its source.",
+   "fix": "Rebuilt the hero as four photo panels side by side (two on tablet, one on phone), each served from a srcset of 640/1280 WebP and the original JPEG, and made 'never larger than the source' a written rule in the README.",
+   "evidence": "Old: aa25c55 styles.css .hero-section .hero-background (url('images/img (1).jpg') ... scale(1.1)). New: 6743658 index.html .reel, styles.css section 6, README 'How images stay sharp and fast'."
+  },
+  {
+   "problem": "The side-rail scroll motion did not run on phones.",
+   "cause": "The redesign gated sideRail behind createMotion's when: '(min-width: 900px)', following the kit's 'phones never pin' rule, so narrow screens fell back to a swipe row.",
+   "fix": "Removed the media condition and added a stacked mobile stage in styles.css sized from the script-measured --rail-avail, with the paragraph hidden on screens under 740 px tall.",
+   "evidence": "28417e3 'Web Motion on Mobile Fix': js/home.js line 18, styles.css lines 660-680 (21 lines added)."
+  },
+  {
+   "problem": "The films gallery loaded ten raw videos and mixed in iPhone .MOV files.",
+   "cause": "The 2025 gallery put every film on the page as a <video> with preload='metadata', including videos/zipo.MOV, video8.MOV and wotp.MOV straight from the camera.",
+   "fix": "Converted the films to MP4 remuxed with faststart, added native-size WebP posters and short muted previews that load only on hover or in view, and download the full film only on play.",
+   "evidence": "Old: aa25c55 gallery.html lines 86-121; 8137056 and 58fb70c added the .MOV files. New: 6743658 js/films.js, gallery.html, videos/posters/, videos/previews/."
+  },
+  {
+   "problem": "Links to About and Contact broke, and the share preview image never showed.",
+   "cause": "The pages were first uploaded as 'about us.html' and 'contact us.html' with spaces; the og:image pointed to /images/seo-preview.jpg while the file sat at the root, and the metadata described a web developer rather than a photo studio.",
+   "fix": "Renamed the files and updated every nav and footer link across all pages in July 2025; the 2026 rebuild rewrote the metadata for the studio and pointed og:image at the real 1200×630 file.",
+   "evidence": "d42cd08, 9a1e42e (renames), 4fc3df7 and siblings (link updates); aa25c55 index.html og:image; 6743658 index.html head."
+  },
+  {
+   "problem": "A failed form submission lost the enquiry.",
+   "cause": "The 2025 form was a plain POST to Formspree with no error handling, placeholder-only fields and an optional email.",
+   "fix": "Inline validation, fetch with a 15-second AbortController timeout, and a pre-filled mailto fallback that keeps the typed message.",
+   "evidence": "Old: aa25c55 contact-us.html line 84. New: 6743658 js/contact.js lines 105-142."
+  }
+ ],
+ "reflection": {
+  "held_up": "Writing the media rule down. 'Never larger than the source' shaped the hero, the films wall and the player, and the README now tells the studio that sharper exports make the whole site sharper with no code changes.",
+  "hard": "Knowing when a general rule does not fit. I followed my own kit's 'phones never pin' rule at launch and it cut the best section from the screens most visitors use. The recipe itself was built for every screen size; I just had not trusted it.",
+  "next": "The Films hero autoplays two preview loops with preload='auto', roughly 3.5 MB before anyone scrolls, and a code comment still says previews are about 150 KB when they are 0.4 to 2.5 MB. I would serve lighter loops there and ask the studio for 1080p exports. The header and footer are also copied into all six pages, which is fine at this size but is the first thing I would template if the site grows."
+ },
+ "visuals": {}
+}

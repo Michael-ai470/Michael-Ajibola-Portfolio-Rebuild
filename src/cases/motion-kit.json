@@ -1,0 +1,790 @@
+{
+ "slug": "motion-kit",
+ "name": "Web Motion Kit",
+ "repo": "https://github.com/Michael-ai470/web-motion-kit",
+ "linkCommits": true,
+ "live": null,
+ "headline": "Fifty-three motion recipes, one set of rules",
+ "eyebrow": "Open source · Motion library · Case study",
+ "intro": "Web Motion Kit is the scroll and interaction motion I built for the El-Global Business website, pulled out into a folder any site can copy. It is plain JavaScript on GSAP and Lenis with no build step, and every effect follows the same rules: content stays readable without scripts, with reduced motion and on a phone.",
+ "meta": [
+  [
+   "Role",
+   "Sole developer: library design, recipes, documentation"
+  ],
+  [
+   "Timeline",
+   "October 2026 (rules written 6-8 Oct, El-Global build from 11 Oct, kit published 16 Oct, reused on Mide Shotzx 29 Oct)"
+  ],
+  [
+   "Stack",
+   "Plain JavaScript modules, GSAP 3.15 (ScrollTrigger, CustomEase, SplitText), Lenis 1.3.26, CSS, Python tools"
+  ],
+  [
+   "Scope",
+   "Core engine, 53 recipe files, catalogue, rules document, starter example, cache-busting and SVG tools"
+  ]
+ ],
+ "stats": [
+  [
+   "53",
+   "recipe files"
+  ],
+  [
+   "78",
+   "exported functions"
+  ],
+  [
+   "60",
+   "catalogue entries"
+  ],
+  [
+   "13",
+   "lessons from real bugs"
+  ],
+  [
+   "0",
+   "build steps"
+  ],
+  [
+   "2.5 s",
+   "failsafe before hidden text shows anyway"
+  ]
+ ],
+ "band": [],
+ "sections": [
+  {
+   "label": "Context",
+   "title": "A client site that kept teaching me the same lessons",
+   "body": [
+    "In October 2026 I rebuilt the El-Global Business website and gave it a lot of motion: a jet hero played by the scroll, sticky storytelling sections, rails, counters, a valuation tool. Before I wrote any of it I wrote the rules down first, in a document I called the Web Motion Engine: a plain Markdown instruction set for AI coding agents, versioned 2.0 on 6 October and 2.1 on 8 October.",
+    "By the end of the build I had more than fifty effect files that all worked the same way, and a list of bugs that had cost me real debugging time. On 16 October I pulled all of it out into its own repo, Web Motion Kit, so the next site would start from what El-Global had already paid for."
+   ],
+   "bullets": [],
+   "figure": null,
+   "visual": null,
+   "code": null
+  },
+  {
+   "label": "The idea",
+   "title": "Copy a folder, not install a framework",
+   "body": [
+    "The kit is plain JavaScript modules on top of GSAP and Lenis. There is no build step and no framework: you copy the folder into a site, add a few lines to the head, and write one page module. GSAP 3.15.0, its plugins and Lenis 1.3.26 are vendored in the repo, with CDN lines as an alternative.",
+    "I also wrote it to be picked up by an AI assistant, not just by me. The README opens with a section addressed to the assistant: read the README, then CATALOG.md, then the rules in ENGINE.md before writing any motion code. There is a one-line instruction to drop into a project's AI assistant instructions so every motion task goes through the kit."
+   ],
+   "bullets": [
+    "core/: tokens, the gate, createMotion, smooth scroll, navbar and preloader helpers",
+    "recipes/: 53 files, 78 exported functions",
+    "css/: a base stylesheet plus each recipe's styles, verbatim from El-Global",
+    "tools/: a cache-busting script and a font-to-SVG-path script for drawn logos",
+    "examples/: one starter page wired with the kit"
+   ],
+   "figure": {
+    "src": "/work/motion-kit/starter-hero.webp",
+    "device": "desktop",
+    "caption": "heroIntro on the starter page: the eyebrow fades up, then the heading and subline rise out of a line mask. The navbar is transparent over the hero (overlayNav)."
+   },
+   "visual": null,
+   "code": null
+  },
+  {
+   "label": "The contract",
+   "title": "Every recipe has the same shape",
+   "body": [
+    "A recipe is a function, fn(scope, env, options). It looks for its data-* hooks inside the scope element and returns early if they are not there. That means one call on <main> can run several recipes and each finds its own markup, and a recipe on a page without its markup does nothing.",
+    "You never call a recipe directly. You hand it to createMotion with a scope, and optionally a when condition: 'desktop', 'hover', or any media query. That is the whole pattern, and the starter page shows it in about a dozen lines. Hooks are data attributes rather than classes, so the class names stay free for styling.",
+    "The contract held up outside El-Global. On the Mide Shotzx site I wrote a new hero recipe, heroReel(scope, env), in the site's own js folder, and it plugs into createMotion the same way the kit's recipes do."
+   ],
+   "bullets": [],
+   "figure": {
+    "src": "/work/motion-kit/starter-cards.webp",
+    "device": "desktop",
+    "caption": "batchReveal and rollNumbers: three cards fade up together, and the gold stats ($1K, 24/7, 100%) roll into place digit by digit."
+   },
+   "visual": null,
+   "code": {
+    "file": "examples/starter.js",
+    "lang": "js",
+    "snippet": "const hero = $('.hero');\noverlayNav(hero);\ncreateMotion(hero, (env) => heroIntro(hero, env, { ready: preloaderLifted() }));\n\n// Everything else on the page. One scope can run several recipes; each finds its own hooks.\nconst main = $('main');\ncreateMotion(main, (env) => {\n  textReveal(main, env);\n  batchReveal(main);\n  wordLight(main, env);\n  rollNumbers(main, env);\n  highlight(main);\n  imageOpen(main);\n});"
+   }
+  },
+  {
+   "label": "The core",
+   "title": "createMotion is where the rules live",
+   "body": [
+    "I wanted the safety rules to be enforced by one function rather than remembered in fifty. createMotion wraps GSAP's matchMedia. It only runs the setup when the visitor has not asked for reduced motion, adds the when query on top, and reverts everything when that query stops matching, so crossing a breakpoint rebuilds one block instead of the whole page.",
+    "If a setup throws, the catch reverts everything it made and the content stays visible. The try/catch has to sit inside the matchMedia callback: the comment in core.js records that an error escaping it leaves GSAP's internal context pointer set and later tweens leak into it."
+   ],
+   "bullets": [
+    "env.intro is true only on the first run, and only if the failsafe has not already shown the content",
+    "env.onCleanup(fn) registers teardown for listeners, clones and timers GSAP does not track",
+    "registerMotion() re-measures ScrollTrigger only when the page height actually changes (fonts, late images), and sorts triggers top to bottom"
+   ],
+   "figure": null,
+   "visual": "rules",
+   "code": {
+    "file": "core/core.js",
+    "lang": "js",
+    "snippet": "  const { motion, reduce } = MOTION.query;\n  const extra = options.when ? (MOTION.query[options.when] ?? options.when) : '';\n  mm.add(extra ? `${motion} and ${extra}` : motion, guard(setup));\n  if (options.reduced) mm.add(reduce, guard(options.reduced));\n\n  if (gated) releaseGate();\n  return () => mm.revert();"
+   }
+  },
+  {
+   "label": "The gate",
+   "title": "Hide intro text, but never for long",
+   "body": [
+    "Pages paint before scripts run. Without help, a hero heading shows, disappears when GSAP sets its start state, then animates in. The gate is a tiny inline script in the head that adds motion-pending to <html>; one CSS rule hides only the elements marked data-motion-hide while that class is on.",
+    "The same script sets a 2.5 second failsafe. If GSAP never arrives, it removes the class and remembers which elements it showed in a WeakSet. createMotion checks that set, so text that is already on screen never vanishes again to replay an intro. Under reduced motion the CSS keeps gated elements visible from the start."
+   ],
+   "bullets": [],
+   "figure": null,
+   "visual": null,
+   "code": null
+  },
+  {
+   "label": "The catalogue",
+   "title": "Sixty entries, each with its fallback written down",
+   "body": [
+    "CATALOG.md lists every effect: what it looks like, its markup, where its CSS is, how to wire it, its driver (load, once, scrub, sticky, pointer, time) and what a visitor sees on a phone, with motion off and with scripts off. The index has 60 entries across text, heroes, image reveals, sticky storytelling sections, lists and grids, data diagrams, interactive tools and page furniture.",
+    "Some entries are not motion at all. The enquiry form really POSTs and, on any failure, says so and offers a ready-written email instead of faking success. The valuation tool's entry tells you to be honest in the copy: it is a multiples formula, not AI. Those tools run outside createMotion because they have to work for everyone."
+   ],
+   "bullets": [],
+   "figure": null,
+   "visual": "catalogue",
+   "code": null
+  },
+  {
+   "label": "In use",
+   "title": "Second site: the kit travels",
+   "body": [
+    "Two weeks after publishing it, I used the kit on the Mide Shotzx photography site. It lives in that site's motion-kit/ folder, and the site adds its own heroReel recipe that plugs into createMotion exactly like the built-in ones, with no change to the core.",
+    "Using it on a second site also sharpened one rule. 'Phones never pin' is about GSAP pinning, not about turning motion off: sideRail runs on CSS sticky, so phones now get a stacked version of the work rail rather than a plain swipe row."
+   ],
+   "bullets": [],
+   "figure": {
+    "src": "/work/motion-kit/starter-open.webp",
+    "device": "desktop",
+    "caption": "imageOpen mid-scroll: the picture (the kit's dotted world map) opens out of a narrow vertical slit as you scroll, and closes again on the way back up."
+   },
+   "visual": null,
+   "code": null
+  },
+  {
+   "label": "Testing",
+   "title": "The checks that found the real bugs",
+   "body": [
+    "ENGINE.md records what was verified: 44 automated checks in Chromium for version 2.0 against the plain-JS wiring and a React 19 StrictMode app, and 79 more for the scroll sequence recipe in 2.1. It also says plainly what was not run: Safari, Firefox, physical touch devices, and the Astro, Vue and Svelte wiring.",
+    "The README turns that into a short checklist before you report back: a clean console, scripts off, reduced motion on, GSAP blocked, 390px with touch, laptop heights, a reload half way down a sticky section, and no CSS transition on anything GSAP animates. Serve over HTTP, because modules do not run from file://."
+   ],
+   "bullets": [],
+   "figure": {
+    "src": "/work/motion-kit/starter-contact.webp",
+    "device": "desktop",
+    "caption": "clocks and magnetic: live local time and office hours for London, Dubai and New York (not motion, runs for everyone), and a button that leans toward the cursor on mouse screens only."
+   },
+   "visual": null,
+   "code": null
+  }
+ ],
+ "gallery": [
+  {
+   "src": "/work/motion-kit/starter-text.webp",
+   "device": "desktop",
+   "caption": "textReveal, wordLight and highlight in one section: the heading has risen, the paragraph lights up word by word, and the gold highlighter stroke is part-drawn under the phrase."
+  }
+ ],
+ "challenges": [
+  {
+   "problem": "Hero text flashed: visible in its final place for a moment, then jumped to its start state and animated in.",
+   "cause": "The page paints before scripts run, and GSAP queues a from() start state by default; a ScrollTrigger refresh in the same tick can flush it as a revert.",
+   "fix": "The gate (data-motion-hide hidden while <html> has motion-pending, released by createMotion) plus lazy: false on every from()/fromTo() in intros.",
+   "evidence": "ENGINE.md 5.2 and section 3 rule 5; css/motion-base.css lines 15-18; core/core.js releaseGate() lines 83-87; 40 uses of lazy: false across recipes/."
+  },
+  {
+   "problem": "If GSAP failed to load, hidden intro text could stay hidden.",
+   "cause": "Anything hidden for an intro depends on the script that is meant to reveal it.",
+   "fix": "A 2.5 s failsafe in the head script shows gated elements and records them in window.__motionShown; createMotion then sets env.intro false for them, and releases the gate at once if registerMotion() fails.",
+   "evidence": "README.md Setup step 2; core/core.js lines 77-80 (shownByFailsafe) and 112-115."
+  },
+  {
+   "problem": "A recipe that threw left the page half-animated and later tweens misbehaved.",
+   "cause": "An error escaping GSAP's matchMedia callback leaves its internal context pointer set, so later tweens leak into that context.",
+   "fix": "The try/catch sits inside the callback; on error it runs the registered cleanups and ctx.revert(), so content returns to its static, visible state.",
+   "evidence": "core/core.js lines 132-140 (comment and catch block)."
+  },
+  {
+   "problem": "Motion felt doubled or rubbery on some elements.",
+   "cause": "A CSS transition on the same property GSAP was animating, so two easings ran on top of each other.",
+   "fix": "No CSS transition on any property GSAP animates on that element; where a card or button needs a hover transition, GSAP moves a wrapper or an inner layer instead.",
+   "evidence": "CATALOG.md Lessons 8; ENGINE.md section 8 table; recipes/magnetic.js lines 6-7; recipes/card-reveal.js lines 5-8."
+  },
+  {
+   "problem": "Reloading part-way down a page with a sticky stack made the page jump.",
+   "cause": "The browser restores scroll position before scripts run; a script that then adds a class making a section taller shifts the page by the difference via scroll anchoring. ScrollTrigger also measures a stuck sticky element where it is stuck.",
+   "fix": "Height-changing layouts moved into CSS behind @media (min-width) and (prefers-reduced-motion: no-preference) on html.js; triggers measured on non-sticky marker elements inserted in the flow.",
+   "evidence": "CATALOG.md Lessons 1 and 2; css/reference/elrock.css line 237; recipes/stack.js lines 32-43 (.er-stack-mark markers)."
+  },
+  {
+   "problem": "Descenders (g, y) were clipped on revealed headings.",
+   "cause": "SplitText line masks clip at tight heading line heights.",
+   "fix": "textReveal reverts the split once the lines have landed, which also lets the heading reflow on resize.",
+   "evidence": "CATALOG.md Lessons 4; recipes/text.js lines 40-44."
+  },
+  {
+   "problem": "On Mide Shotzx, phones were given a static swipe row instead of the work rail's motion.",
+   "cause": "I applied 'phones never pin' to a recipe that never pins: sideRail uses a CSS sticky stage and is built to run on every screen size, but I had wrapped it in when: '(min-width: 900px)'.",
+   "fix": "Removed the when condition and added a stacked narrow-screen layout under .rail.is-railing in styles.css, sized from the --rail-avail value the recipe measures.",
+   "evidence": "Mide-Shotzx commit 28417e3 'Web Motion on Mobile Fix' (29 Oct 2026): js/home.js and styles.css (+21 lines); web-motion-kit recipes/side-rail.js line 3 ('Runs on every screen size') and line 59 (--rail-avail)."
+  },
+  {
+   "problem": "An old site script interfered with new hooks on El-Global.",
+   "cause": "El-Global's existing main.js faked form success on form[data-ajax] and counted up every [data-count].",
+   "fix": "Check for global handlers before choosing a hook name; the enquiry form's catalog entry warns not to use data-ajax where an old script fakes success.",
+   "evidence": "CATALOG.md Lessons 11 and the enquiryForm entry."
+  },
+  {
+   "problem": "Hero text slid under the navbar on some laptops.",
+   "cause": "Testing only at 1440x900.",
+   "fix": "Laptop heights (1366x657, 1280x600) added to the standard checks.",
+   "evidence": "CATALOG.md Lessons 13; README.md Testing."
+  }
+ ],
+ "reflection": {
+  "held_up": "The fn(scope, env, options) contract and routing everything through createMotion. Reduced motion, errors, breakpoints and the gate are handled in one 150-line file, and a recipe I wrote later for Mide Shotzx (heroReel) plugged into it without changes to the core.",
+  "hard": "Most of the rules come from real debugging: the flash before an intro, the jump on reload, rubbery motion from a stray transition, clipped descenders. Writing each one down as a rule with its cause was slower than fixing the bug, but it is the part that transfers to the next site. I also misread one of my own rules two weeks later, which told me the wording of 'phones never pin' needed to be about GSAP pins, not about motion on phones.",
+  "next": "ENGINE.md lists what has not been tested: Safari, Firefox, physical touch devices, and the Astro, Vue and Svelte wiring. Those come first. After that, the reference CSS still carries El-Global class prefixes (er-, te-, ab-, ct-, op-, hl-) that every project has to rename, and there is one starter page rather than a demo per recipe."
+ },
+ "visuals": {
+  "catalogue": {
+   "caption": "The catalogue: 60 entries from CATALOG.md, grouped by category, with what drives each effect and what phones get.",
+   "data": {
+    "source": "CATALOG.md Index",
+    "count": 60,
+    "items": [
+     {
+      "category": "Text and small effects",
+      "name": "textReveal",
+      "file": "recipes/text.js",
+      "driver": "once",
+      "description": "Heading lines rise out of a mask",
+      "phones": "same"
+     },
+     {
+      "category": "Text and small effects",
+      "name": "batchReveal",
+      "file": "recipes/text.js",
+      "driver": "once",
+      "description": "Blocks fade up in sequence",
+      "phones": "same"
+     },
+     {
+      "category": "Text and small effects",
+      "name": "wordLight",
+      "file": "recipes/text.js",
+      "driver": "scrub",
+      "description": "Words light up as you read down",
+      "phones": "same"
+     },
+     {
+      "category": "Text and small effects",
+      "name": "wordGather",
+      "file": "recipes/text.js",
+      "driver": "scrub",
+      "description": "Words close in from the edges",
+      "phones": "same"
+     },
+     {
+      "category": "Text and small effects",
+      "name": "rollNumbers",
+      "file": "recipes/text.js",
+      "driver": "once",
+      "description": "Digits roll into place like a counter",
+      "phones": "same"
+     },
+     {
+      "category": "Text and small effects",
+      "name": "sweepIn / sweepOnEnter",
+      "file": "recipes/gold-sweep.js",
+      "driver": "load / once",
+      "description": "A gold-leaf light sweep reveals text",
+      "phones": "same"
+     },
+     {
+      "category": "Text and small effects",
+      "name": "highlight",
+      "file": "recipes/frost.js",
+      "driver": "scrub",
+      "description": "A highlighter stroke draws under a phrase",
+      "phones": "same"
+     },
+     {
+      "category": "Text and small effects",
+      "name": "magnetic",
+      "file": "recipes/magnetic.js",
+      "driver": "pointer",
+      "description": "A button leans toward the cursor",
+      "phones": "off"
+     },
+     {
+      "category": "Text and small effects",
+      "name": "ticker",
+      "file": "recipes/ticker.js",
+      "driver": "time",
+      "description": "Seamless marquee, faster with scroll speed",
+      "phones": "same"
+     },
+     {
+      "category": "Text and small effects",
+      "name": "ledgerType",
+      "file": "recipes/ledger-type.js",
+      "driver": "once",
+      "description": "A line types itself out, then ticks",
+      "phones": "same"
+     },
+     {
+      "category": "Text and small effects",
+      "name": "flipCount",
+      "file": "recipes/stand-up.js",
+      "driver": "once",
+      "description": "A number flips 0 to N like a departure board",
+      "phones": "same"
+     },
+     {
+      "category": "Heroes",
+      "name": "scrollSequence",
+      "file": "recipes/scroll-sequence.js",
+      "driver": "scrub, sticky",
+      "description": "A filmed camera move played by the scroll (canvas frames)",
+      "phones": "lighter frames"
+     },
+     {
+      "category": "Heroes",
+      "name": "heroIntro",
+      "file": "recipes/hero-intro.js",
+      "driver": "load, scrub",
+      "description": "Lines rise, parts fade, copy lifts away on scroll",
+      "phones": "same"
+     },
+     {
+      "category": "Heroes",
+      "name": "heroFrame",
+      "file": "recipes/hero-frame.js",
+      "driver": "load, scrub",
+      "description": "Photo opens from a postcard; words flip up in 3D",
+      "phones": "same"
+     },
+     {
+      "category": "Heroes",
+      "name": "markIntro",
+      "file": "recipes/mark-intro.js",
+      "driver": "load",
+      "description": "A logo drawn as the page loader, then glides into the hero",
+      "phones": "same"
+     },
+     {
+      "category": "Heroes",
+      "name": "mergeHero",
+      "file": "recipes/merge-hero.js",
+      "driver": "load, scrub",
+      "description": "Photo halves slide together on a gold seam; lines meet",
+      "phones": "same"
+     },
+     {
+      "category": "Heroes",
+      "name": "mosaicHero",
+      "file": "recipes/mosaic-hero.js",
+      "driver": "load, time, scrub",
+      "description": "Photo as a tile grid flipping through several images",
+      "phones": "same"
+     },
+     {
+      "category": "Heroes",
+      "name": "maskZoom",
+      "file": "recipes/mask-zoom.js",
+      "driver": "load, scrub",
+      "description": "Fly through giant text cut out of black",
+      "phones": "same"
+     },
+     {
+      "category": "Heroes",
+      "name": "typeHero",
+      "file": "recipes/type-hero.js",
+      "driver": "load, scrub",
+      "description": "Heading types itself out; a pen stroke underlines a word",
+      "phones": "same"
+     },
+     {
+      "category": "Image and block reveals",
+      "name": "imageOpen",
+      "file": "recipes/image-open.js",
+      "driver": "scrub",
+      "description": "A picture opens from a narrow slit",
+      "phones": "same"
+     },
+     {
+      "category": "Image and block reveals",
+      "name": "shutters",
+      "file": "recipes/shutters.js",
+      "driver": "scrub",
+      "description": "A photo opens like window shutters",
+      "phones": "same"
+     },
+     {
+      "category": "Image and block reveals",
+      "name": "unfrost",
+      "file": "recipes/frost.js",
+      "driver": "scrub",
+      "description": "A photo comes out of frosted glass",
+      "phones": "same"
+     },
+     {
+      "category": "Image and block reveals",
+      "name": "standUp",
+      "file": "recipes/stand-up.js",
+      "driver": "scrub",
+      "description": "A photo stands up from lying flat",
+      "phones": "same"
+     },
+     {
+      "category": "Image and block reveals",
+      "name": "develop",
+      "file": "recipes/develop.js",
+      "driver": "scrub",
+      "description": "A portrait develops like a darkroom print",
+      "phones": "same"
+     },
+     {
+      "category": "Image and block reveals",
+      "name": "redact",
+      "file": "recipes/redact.js",
+      "driver": "scrub",
+      "description": "Redaction bars draw back off each line",
+      "phones": "same"
+     },
+     {
+      "category": "Image and block reveals",
+      "name": "blockWipe",
+      "file": "recipes/block-wipe.js",
+      "driver": "once",
+      "description": "A coloured block sweeps across and reveals a card",
+      "phones": "same"
+     },
+     {
+      "category": "Image and block reveals",
+      "name": "cardReveal",
+      "file": "recipes/card-reveal.js",
+      "driver": "once",
+      "description": "Picture cards open from the bottom edge",
+      "phones": "same"
+     },
+     {
+      "category": "Sticky storytelling sections",
+      "name": "foldStack",
+      "file": "recipes/fold-stack.js",
+      "driver": "scrub, sticky",
+      "description": "Images peel off like paper (WebGL page curl)",
+      "phones": "same"
+     },
+     {
+      "category": "Sticky storytelling sections",
+      "name": "sideRail",
+      "file": "recipes/side-rail.js",
+      "driver": "scrub, sticky",
+      "description": "A row of panels slides sideways",
+      "phones": "same"
+     },
+     {
+      "category": "Sticky storytelling sections",
+      "name": "partOpen",
+      "file": "recipes/part-open.js",
+      "driver": "scrub, sticky",
+      "description": "A heading parts while a picture opens between its words",
+      "phones": "stacks vertically"
+     },
+     {
+      "category": "Sticky storytelling sections",
+      "name": "indexList / indexFigures",
+      "file": "recipes/index-list.js",
+      "driver": "scroll position, sticky",
+      "description": "Numbered list beside a picture that wipes to the active row",
+      "phones": "each row's own picture"
+     },
+     {
+      "category": "Sticky storytelling sections",
+      "name": "dotPipe",
+      "file": "recipes/dot-pipe.js",
+      "driver": "scrub, sticky",
+      "description": "A dot field redraws itself as each step's symbol",
+      "phones": "same"
+     },
+     {
+      "category": "Sticky storytelling sections",
+      "name": "windowPortal",
+      "file": "recipes/window-portal.js",
+      "driver": "scrub, sticky",
+      "description": "Scroll through an aircraft window into the next scene",
+      "phones": "same"
+     },
+     {
+      "category": "Sticky storytelling sections",
+      "name": "cardDeck",
+      "file": "recipes/card-deck.js",
+      "driver": "scrub, sticky",
+      "description": "A fanned deck: each card opens, then flies off",
+      "phones": "swipe row"
+     },
+     {
+      "category": "Sticky storytelling sections",
+      "name": "diptych",
+      "file": "recipes/diptych.js",
+      "driver": "scrub, sticky",
+      "description": "Two full-screen panels; a diagonal wipe swaps them",
+      "phones": "two cards"
+     },
+     {
+      "category": "Sticky storytelling sections",
+      "name": "stack / stepsRise / closingStamp",
+      "file": "recipes/stack.js",
+      "driver": "scrub, sticky",
+      "description": "Steps stack like papers; a progress meter; a stamp lands",
+      "phones": "steps rise"
+     },
+     {
+      "category": "Sticky storytelling sections",
+      "name": "mintCoin",
+      "file": "recipes/mint-coin.js",
+      "driver": "scrub, sticky / tap",
+      "description": "A 3D coin turns through eight faces",
+      "phones": "arrows, tap, swipe"
+     },
+     {
+      "category": "Lists, cards and grids",
+      "name": "spotList",
+      "file": "recipes/spot-list.js",
+      "driver": "scroll position",
+      "description": "The item in the middle of the screen is lit and open",
+      "phones": "same"
+     },
+     {
+      "category": "Lists, cards and grids",
+      "name": "strips",
+      "file": "recipes/strips.js",
+      "driver": "scroll position, pointer",
+      "description": "Expanding vertical strips, one open at a time",
+      "phones": "cards"
+     },
+     {
+      "category": "Lists, cards and grids",
+      "name": "assemble / spotlight",
+      "file": "recipes/assemble.js",
+      "driver": "scrub, pointer",
+      "description": "Cards settle from a scatter; a light follows the cursor",
+      "phones": "no light"
+     },
+     {
+      "category": "Lists, cards and grids",
+      "name": "dealCards / dealTilt",
+      "file": "recipes/deal-cards.js",
+      "driver": "once, pointer",
+      "description": "Cards are dealt upright; titles decode; tilt on hover",
+      "phones": "no tilt"
+     },
+     {
+      "category": "Lists, cards and grids",
+      "name": "coinFlip / coinsMotion / coinsHover",
+      "file": "recipes/coins.js",
+      "driver": "once, pointer, click",
+      "description": "Two-faced cards spin in and turn over",
+      "phones": "tap to turn"
+     },
+     {
+      "category": "Lists, cards and grids",
+      "name": "doors",
+      "file": "recipes/doors.js",
+      "driver": "scrub",
+      "description": "Each step sits behind a door that swings open",
+      "phones": "same"
+     },
+     {
+      "category": "Lists, cards and grids",
+      "name": "rings",
+      "file": "recipes/rings.js",
+      "driver": "scrub",
+      "description": "A ring closes round each step's number",
+      "phones": "same"
+     },
+     {
+      "category": "Lists, cards and grids",
+      "name": "flightPath",
+      "file": "recipes/flight-path.js",
+      "driver": "scrub",
+      "description": "A line draws through steps with a plane on its tip",
+      "phones": "vertical"
+     },
+     {
+      "category": "Lists, cards and grids",
+      "name": "oneInHundred",
+      "file": "recipes/one-in-hundred.js",
+      "driver": "scrub, once",
+      "description": "100 dots grow; 99 dim, one glows",
+      "phones": "same"
+     },
+     {
+      "category": "Lists, cards and grids",
+      "name": "marketBoard / marketPeek",
+      "file": "recipes/market-board.js",
+      "driver": "once, pointer",
+      "description": "Board rows draw in; a photo follows the cursor",
+      "phones": "photos in rows"
+     },
+     {
+      "category": "Lists, cards and grids",
+      "name": "typeSlide",
+      "file": "recipes/type-slide.js",
+      "driver": "scrub",
+      "description": "Big-type names slide in from alternating sides",
+      "phones": "same"
+     },
+     {
+      "category": "Lists, cards and grids",
+      "name": "dragRail",
+      "file": "recipes/drag-rail.js",
+      "driver": "pointer, once",
+      "description": "A row you grab and throw; it glides and snaps",
+      "phones": "native swipe"
+     },
+     {
+      "category": "Lists, cards and grids",
+      "name": "orbit",
+      "file": "recipes/orbit.js",
+      "driver": "time, pointer",
+      "description": "Cards orbit a centre; pointing pauses and shows one",
+      "phones": "plain cards"
+     },
+     {
+      "category": "Lists, cards and grids",
+      "name": "checker / checkerLight",
+      "file": "recipes/checker.js",
+      "driver": "once, pointer",
+      "description": "A chessboard turns over in a wave; tiles light",
+      "phones": "no light"
+     },
+     {
+      "category": "Data and diagrams",
+      "name": "routeMap",
+      "file": "recipes/route-map.js",
+      "driver": "once, time",
+      "description": "A dotted world map draws routes and drops pins",
+      "phones": "same"
+     },
+     {
+      "category": "Data and diagrams",
+      "name": "chainMine / chainPulse",
+      "file": "recipes/chain-mine.js",
+      "driver": "once, time",
+      "description": "Blocks are mined one by one; a light runs the chain",
+      "phones": "no light"
+     },
+     {
+      "category": "Data and diagrams",
+      "name": "keyhole / keyholeFollow",
+      "file": "recipes/keyhole.js",
+      "driver": "scrub, pointer",
+      "description": "A circle of vivid photo opens over a dark copy",
+      "phones": "opens fully"
+     },
+     {
+      "category": "Data and diagrams",
+      "name": "fraction / fractionMotion",
+      "file": "recipes/fraction.js",
+      "driver": "input, once",
+      "description": "A slider lights cells of a photo grid",
+      "phones": "same"
+     },
+     {
+      "category": "Interactive tools",
+      "name": "valuationTool / valuationIntro",
+      "file": "recipes/valuation.js",
+      "driver": "submit, once",
+      "description": "A form computes a range; scan + count-up",
+      "phones": "same"
+     },
+     {
+      "category": "Interactive tools",
+      "name": "enquiryForm",
+      "file": "recipes/enquiry-form.js",
+      "driver": "submit",
+      "description": "Honest form: real POST, inline errors, fallback email",
+      "phones": "same"
+     },
+     {
+      "category": "Interactive tools",
+      "name": "formChain",
+      "file": "recipes/form-chain.js",
+      "driver": "input",
+      "description": "A progress chain lights a node per valid field",
+      "phones": "same"
+     },
+     {
+      "category": "Interactive tools",
+      "name": "clocks",
+      "file": "recipes/clocks.js",
+      "driver": "time",
+      "description": "Live local time and office hours per city",
+      "phones": "same"
+     },
+     {
+      "category": "Page furniture",
+      "name": "overlayNav / preloaderLifted",
+      "file": "core/chrome.js",
+      "driver": "scroll",
+      "description": "Transparent navbar over a hero; wait for a loader",
+      "phones": "same"
+     }
+    ]
+   }
+  },
+  "rules": {
+   "caption": "The rules every recipe follows, from ENGINE.md.",
+   "data": {
+    "source": "README.md step 1, ENGINE.md sections 0-3",
+    "items": [
+     {
+      "rule": "Content is visible without scripts",
+      "why": "Start states are set by GSAP at run time, never by classes in the markup, so a failed or blocked script leaves a readable page.",
+      "source": "ENGINE.md section 3, rule 1"
+     },
+     {
+      "rule": "The gate",
+      "why": "Only above-the-fold intro elements carry data-motion-hide; a head script hides them until GSAP has them and a 2.5 s failsafe shows them anyway.",
+      "source": "ENGINE.md 5.2; css/motion-base.css lines 15-18"
+     },
+     {
+      "rule": "All motion runs inside createMotion",
+      "why": "One entry point that scopes selectors, skips everything under reduced motion, reverts on error and cleans up on breakpoint change.",
+      "source": "ENGINE.md rule 3; core/core.js lines 110-152"
+     },
+     {
+      "rule": "No CSS transition on an element GSAP animates",
+      "why": "Two systems easing one property makes motion feel doubled or rubbery.",
+      "source": "ENGINE.md section 2 and section 8; CATALOG.md Lessons 8"
+     },
+     {
+      "rule": "One job per element",
+      "why": "Intro and scroll effects animate different layers (wrapper vs child), so they never fight over a property.",
+      "source": "ENGINE.md section 2; recipes/hero-intro.js lines 10-12"
+     },
+     {
+      "rule": "Phones never pin",
+      "why": "Pinned rails and sticky layouts sit behind a when query; below it a plain layout or native swipe row.",
+      "source": "CATALOG.md Lessons 12; ENGINE.md section 1 Defaults"
+     },
+     {
+      "rule": "Reduced motion shows everything",
+      "why": "Under prefers-reduced-motion the setup never runs: content sits in its final state and scrolling is native.",
+      "source": "core/core.js lines 145-148; css/motion-base.css lines 16-18"
+     }
+    ]
+   }
+  }
+ }
+}
