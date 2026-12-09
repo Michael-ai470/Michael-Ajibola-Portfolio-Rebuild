@@ -34,11 +34,8 @@ const services = c.services.map((s) => `<li>${esc(s)}</li>`).join('');
 
 document.querySelector('#app').innerHTML = `
   <div class="loader" aria-hidden="true">
-    <div class="loader__glow"></div>
-    <div class="loader__box">
-      <span class="loader__word"></span><span class="loader__caret"></span>
-    </div>
-    <span class="loader__count">0%</span>
+    <p class="loader__name"><span class="loader__word"></span><span class="loader__caret"></span></p>
+    <span class="loader__line"><i></i></span>
   </div>
   ${chromeMarkup()}
 
@@ -133,9 +130,11 @@ buddy.addEventListener('click', () => {
 });
 
 // ── Loader ──────────────────────────────────────────────────
+// White screen, Michael's name typed letter by letter in the site's heading font, a thin line
+// that fills as the page gets ready, then the screen wipes up to reveal the hero.
 const loader = document.querySelector('.loader');
 const word = loader.querySelector('.loader__word');
-const count = loader.querySelector('.loader__count');
+const line = loader.querySelector('.loader__line');
 
 function finishLoading() {
   document.documentElement.classList.add('is-loaded');
@@ -149,16 +148,24 @@ if (reducedMotion || sessionStorage.getItem('seenLoader')) {
   document.documentElement.classList.add('is-loaded', 'no-intro');
 } else {
   sessionStorage.setItem('seenLoader', '1');
-  const text = 'Loading';
-  const duration = 1800;
-  const start = performance.now();
-  const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
-  const tick = (now) => {
-    const p = Math.min((now - start) / duration, 1);
-    word.textContent = text.slice(0, Math.max(1, Math.ceil(p * text.length)));
-    count.textContent = `${Math.round(p * 100)}%`;
-    if (p < 1) requestAnimationFrame(tick);
-    else fontsReady.then(() => setTimeout(finishLoading, 250));
-  };
-  requestAnimationFrame(tick);
+  const text = `${c.firstName} ${c.lastName}`;
+  const typeFor = 1100; // the whole name takes about a second to type
+  // ask for the heading font by name: fonts.ready alone can resolve before Syne is even requested
+  const fontsReady = document.fonts ? document.fonts.load(`700 52px Syne`, text).then(() => document.fonts.ready) : Promise.resolve();
+  let fontsDone = false;
+  fontsReady.then(() => { fontsDone = true; }, () => { fontsDone = true; });
+  // typing starts once Syne is in (or after 1.5 s at most), so the name never shows in a fallback font
+  Promise.race([fontsReady.catch(() => {}), new Promise((r) => setTimeout(r, 1500))]).then(() => {
+    loader.classList.add('is-typing');
+    const start = performance.now();
+    const tick = (now) => {
+      const p = Math.min((now - start) / typeFor, 1);
+      word.textContent = text.slice(0, Math.ceil(p * text.length));
+      // the line follows the typing and only completes once the fonts are ready
+      line.style.setProperty('--p', (fontsDone ? p : Math.min(p, 0.9)).toFixed(3));
+      if (p < 1 || !fontsDone) requestAnimationFrame(tick);
+      else setTimeout(finishLoading, 420); // a beat to read the full name
+    };
+    requestAnimationFrame(tick);
+  });
 }
