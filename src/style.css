@@ -310,6 +310,11 @@ html.is-loaded .loader { transform: translateY(-100%); }
   transition: opacity 0.4s 0.8s; /* comes back a beat after the wardrobe closes */
 }
 .wardrobe-open .hint { opacity: 0; transition-delay: 0s; }
+.hint__t { white-space: nowrap; }
+/* a thin caret while the words change */
+.hint__caret { display: none; width: 1.5px; height: 1.05em; margin-left: 2px; vertical-align: -0.15em; background: currentColor; animation: caret 0.8s steps(1) infinite; }
+.hint.is-typing .hint__caret { display: inline-block; }
+@keyframes caret { 50% { opacity: 0; } }
 @keyframes wob { 50% { transform: translateY(-5px) rotate(-2deg); } }
 
 .ring { position: absolute; z-index: 6; left: var(--ring-x, 50%); top: var(--ring-y, 50%); width: 0; height: 0; }

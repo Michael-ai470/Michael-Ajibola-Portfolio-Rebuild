@@ -53,7 +53,9 @@ export const content = {
   // thumb: the phone capture used beside each row on small screens
   // win: the one result a visitor should take away, shown on hover and under the row on phones
   // link: the live site. repo: the code.
-  // featured: shown in the opening "Live" view. Projects without it appear under All and their category.
+  // featured: one of the six live projects in the opening "Live" view.
+  // extra: more from GitHub. Shown only under All (never in Live or the category filters).
+  // headline / shots: for projects without a case study, the quick view's headline and its desktop and phone screens.
   projects: [
     {
       id: 'el-global', featured: true, name: 'El-Global Business', cat: 'client', c: '#B07A3A', t: '#F3E6D5', year: '2026',
@@ -117,7 +119,8 @@ export const content = {
     },
     // ── More from GitHub: live, and shown under All (not in the opening Live view) ──
     {
-      id: 'relevance', name: 'Relevance Touch', cat: 'client', c: '#B8923F', t: '#F4EBD8', year: '2026',
+      id: 'relevance', extra: true, headline: 'A media studio’s seven years, in one booking-ready site',
+      shots: ['/work/relevance/home-desktop.webp', '/work/relevance/home-mobile.webp'], name: 'Relevance Touch', cat: 'client', c: '#B8923F', t: '#F4EBD8', year: '2026',
       image: '/work/relevance.webp', thumb: '/work/thumbs/relevance.webp',
       line: 'Site for a Lagos media studio: photography, film, drone, live streaming and audio, with a portfolio, an artists page and booking.',
       win: ['7+ years', 'of a studio\'s work, from weddings to live streams, in one site'],
@@ -127,7 +130,8 @@ export const content = {
       link: 'https://relevance-touch-media.vercel.app', repo: 'https://github.com/Michael-ai470/Relevance-Touch-Media',
     },
     {
-      id: 'almond', name: 'Almond', cat: 'client', c: '#A5612F', t: '#F3E5D6', year: '2026',
+      id: 'almond', extra: true, headline: 'A quiet teaser for a hotel that hasn’t opened yet',
+      shots: ['/work/almond/home-desktop.webp', '/work/almond/home-mobile.webp'], name: 'Almond', cat: 'client', c: '#A5612F', t: '#F3E5D6', year: '2026',
       image: '/work/almond.webp', thumb: '/work/thumbs/almond.webp',
       line: 'Pre-launch site for Almond, the third boutique hotel from the team behind Yellow Door, opening in Abuja.',
       win: ['Opening soon', 'a calm, almond-toned teaser built before the doors open'],
@@ -137,7 +141,8 @@ export const content = {
       link: 'https://almondbyyellowdoorcom.vercel.app/', repo: 'https://github.com/Michael-ai470/Almond-Hotel',
     },
     {
-      id: 'p-creative', name: 'P+creative', cat: 'client', c: '#3C3C44', t: '#E7E7EA', year: '2026',
+      id: 'p-creative', extra: true, headline: 'A designer’s portfolio that lets the work lead',
+      shots: ['/work/p-creative/home-desktop.webp', '/work/p-creative/home-mobile.webp'], name: 'P+creative', cat: 'client', c: '#3C3C44', t: '#E7E7EA', year: '2026',
       image: '/work/p-creative.webp', thumb: '/work/thumbs/p-creative.webp',
       line: 'Portfolio homepage for a Nigerian brand designer: a minimal, filterable project grid with a featured case study and contact.',
       win: ['3 kinds', 'of work, brand, social and tributes, behind one filter'],
@@ -147,7 +152,8 @@ export const content = {
       link: 'https://p-creative-graphics-portfolio.vercel.app', repo: 'https://github.com/Michael-ai470/Graphics-Portfolio',
     },
     {
-      id: 'ajy-studios', name: 'Ajy_KingOfficial', cat: 'studio', c: '#B8902A', t: '#F5ECD3', year: '2026',
+      id: 'ajy-studios', extra: true, headline: 'My studio’s site: work, packages and a call to book',
+      shots: ['/work/ajy-studios/home-desktop.webp', '/work/ajy-studios/home-mobile.webp'], name: 'Ajy_KingOfficial', cat: 'studio', c: '#B8902A', t: '#F5ECD3', year: '2026',
       image: '/work/ajy-studios.webp', thumb: '/work/thumbs/ajy-studios.webp',
       line: 'Site for my own web design and AI automation studio: work, services, process, packages and a booking call.',
       win: ['30+ brands', 'shipped, with packages and a call to book on one page'],
@@ -157,9 +163,10 @@ export const content = {
       link: 'https://ajy-king-official-studios.vercel.app', repo: 'https://github.com/Michael-ai470/Ajy_KingOfficial-Studios',
     },
     {
-      id: 'amber-dev', name: 'Amber Dev', cat: 'studio', c: '#C08A1E', t: '#F6EBCF', year: '2026',
+      id: 'amber-dev', extra: true, headline: 'A calculator that sells automation with your own numbers',
+      shots: ['/work/amber-dev/home-desktop.webp', '/work/amber-dev/home-mobile.webp'], name: 'AmmberDev', cat: 'studio', c: '#C08A1E', t: '#F6EBCF', year: '2026',
       image: '/work/amber-dev.webp', thumb: '/work/thumbs/amber-dev.webp',
-      line: 'Site for Amber Dev, my AI automation studio, with a calculator that shows a visitor the hours one manual task costs them.',
+      line: 'Site for AmmberDev, my AI automation studio, with a calculator that shows a visitor the hours one manual task costs them.',
       win: ['Days → hours', 'a live calculator does the selling, with the visitor\'s own numbers'],
       role: 'Founder: design, copy and build',
       tags: ['Own studio', 'AI automation', 'Calculator'],
@@ -167,7 +174,8 @@ export const content = {
       link: 'https://ammberdev.vercel.app', repo: 'https://github.com/Michael-ai470/AmmberDev',
     },
     {
-      id: 'fight-the-bill', name: 'Fight the Bill', cat: 'product', c: '#D2402F', t: '#FBE1DC', year: '2026',
+      id: 'fight-the-bill', extra: true, headline: 'Three letters and a checklist, for one email address',
+      shots: ['/work/fight-the-bill/home-desktop.webp', '/work/fight-the-bill/home-mobile.webp'], name: 'Fight the Bill', cat: 'product', c: '#D2402F', t: '#FBE1DC', year: '2026',
       image: '/work/fight-the-bill.webp', thumb: '/work/thumbs/fight-the-bill.webp',
       line: 'Landing page for a free medical-bill rescue pack: three letters, seven phone scripts and a 15-minute checklist, for one email address.',
       win: ['3 letters', 'seven scripts and a checklist, offered behind a single field'],
@@ -177,7 +185,8 @@ export const content = {
       link: 'https://fight-the-bill.vercel.app', repo: 'https://github.com/Michael-ai470/Fight-The-Bill',
     },
     {
-      id: 'beyond-code', name: 'Beyond Code 101', cat: 'product', c: '#E0484E', t: '#FCE1E2', year: '2025',
+      id: 'beyond-code', extra: true, headline: 'A sales page for my first-paid-client ebook',
+      shots: ['/work/beyond-code/home-desktop.webp', '/work/beyond-code/home-mobile.webp'], name: 'Beyond Code 101', cat: 'product', c: '#E0484E', t: '#FCE1E2', year: '2025',
       image: '/work/beyond-code.webp', thumb: '/work/thumbs/beyond-code.webp',
       line: 'Sales page for my ebook on landing a first paid client in seven days, with checkout, a free chapter and a contents preview.',
       win: ['7 days', 'to a first paid client, the promise of the book this page sells'],
@@ -188,7 +197,7 @@ export const content = {
     },
     // ── Motion lab: small builds that each show one skill. Hidden until a live link or repo is set. ──
     {
-      id: 'halcyon', name: 'Halcyon Estate', cat: 'lab', c: '#2F8F86', t: '#DCF1EE', year: '2026',
+      id: 'halcyon', extra: true, name: 'Halcyon Estate', cat: 'lab', c: '#2F8F86', t: '#DCF1EE', year: '2026',
       image: '/work/halcyon.webp', thumb: '/work/thumbs/halcyon.webp',
       line: 'A scroll-driven 3D hero for a coastal estate: glide up the stone steps of a villa at golden hour as the front door opens. Every object is modelled in Three.js code.',
       win: ['0 files', 'of 3D models or photos: the villa, palms and sea are all code'],
@@ -199,7 +208,7 @@ export const content = {
       repo: '', // TODO: https://github.com/Michael-ai470/Halcyon-Estate-Hero once pushed
     },
     {
-      id: 'outpost', name: 'Outpost', cat: 'lab', c: '#C9463A', t: '#FBE0DA', year: '2026',
+      id: 'outpost', extra: true, name: 'Outpost', cat: 'lab', c: '#C9463A', t: '#FBE0DA', year: '2026',
       image: '/work/outpost.webp', thumb: '/work/thumbs/outpost.webp',
       line: 'An illustrated cabin-travel site: three destinations, layered parallax, scene-to-scene transitions and an Explore that zooms you into the night. Every illustration is drawn in code.',
       win: ['6 scenes', 'drawn as layered SVG, with a transition between every one'],
@@ -210,7 +219,7 @@ export const content = {
       repo: '', // TODO: https://github.com/Michael-ai470/Outpost-Scenes once pushed
     },
     {
-      id: 'motion-kit', featured: true, name: 'Web Motion Kit', cat: 'tool', kind: 'motion', c: '#E4572E', t: '#FCE3DA', year: '2026',
+      id: 'motion-kit', name: 'Web Motion Kit', cat: 'tool', kind: 'motion', c: '#E4572E', t: '#FCE3DA', year: '2026',
       line: 'Plug-and-play motion library for the web: scroll effects, heroes and hover effects on GSAP and Lenis. No build step, no framework.',
       win: ['53 recipes', 'reused across the client sites above'],
       role: 'Author',
@@ -222,14 +231,14 @@ export const content = {
 
   // ── Resume (from the CV) ───────────────────────────────────
   resume: {
-    text: 'Web developer and founder, and a Chemical Engineering student at the Federal University of Technology Akure. I lead technical direction at Slazor Limited and run Ajy_KingOfficial and Amber Dev, taking projects from brief to launch: design, code, motion and the client relationship.',
+    text: 'Web developer and founder, and a Chemical Engineering student at the Federal University of Technology Akure. I lead technical direction at Slazor Limited and run Ajy_KingOfficial and AmmberDev, taking projects from brief to launch: design, code, motion and the client relationship.',
     cv: '', // TODO: '/cv.pdf' once the updated CV is ready (the button stays hidden until set)
     linkedin: 'https://www.linkedin.com/in/michaelajibola/',
     skills: ['HTML5', 'CSS3', 'JavaScript', 'TypeScript', 'React', 'Tailwind', 'Python', 'Flask', 'GSAP', 'WordPress', 'Git & GitHub', 'Figma', 'SEO'],
     jobs: [
       // [role, organisation, dates, one-line summary]
       ['Chief Technical Officer', 'Slazor Limited', 'Jun 2026 — Now', 'Lead technical direction and product development. Deliver website revamps and portfolio builds hands-on, alongside a five-person team.'],
-      ['Founder', 'Amber Dev', '2026 — Now', 'A studio delivering creative and AI automation work that turns days of manual tasks into hours.'],
+      ['Founder', 'AmmberDev', '2026 — Now', 'A studio delivering creative and AI automation work that turns days of manual tasks into hours.'],
       ['CEO & Founder', 'Ajy_KingOfficial', 'Jan 2024 — Now', 'Digital product studio. Lead creative and technical direction, branding, client acquisition and end-to-end delivery.'],
       ['Student Trainee, SWEP II', 'Ondo State Ministry of Water Resources', 'Aug — Oct 2026', 'Nine weeks across quality control, water treatment and engineering: water analysis, treatment unit operations and HDPE pipe systems.'],
     ],
@@ -248,7 +257,7 @@ export const content = {
       { value: '78%', label: 'lighter hero video on El-Global, still 1080p (15.9 MB to 3.5 MB)', href: '/work/el-global/' },
       { value: '53', label: 'open-source motion recipes, now reused across client sites', href: '/work/motion-kit/' },
     ],
-    builtFor: ['Slazor', 'Mide Shotzx', 'El-Global Business', 'Sofia', 'Relevance Touch', 'Amber Dev', 'Ajy_KingOfficial'],
+    builtFor: ['Slazor', 'Mide Shotzx', 'El-Global Business', 'Sofia', 'Relevance Touch', 'AmmberDev', 'Ajy_KingOfficial'],
   },
 
   // ── Contact ────────────────────────────────────────────────

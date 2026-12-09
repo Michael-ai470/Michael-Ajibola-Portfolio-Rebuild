@@ -30,7 +30,7 @@ export function toast(msg) {
 /** Markup for the wardrobe controls; place inside the hero. */
 export const wardrobeMarkup = `
   <div class="ring" id="ring"></div>
-  <p class="hint" id="hint" aria-hidden="true">Tap me to<br>remix my look</p>
+  <p class="hint" id="hint" aria-hidden="true"><span class="hint__t">Hi, I’m Michael</span><i class="hint__caret"></i></p>
   <div class="cap" id="cap" aria-live="polite" inert>
     <div class="cap-pill">
       <button type="button" id="capPrev" aria-label="Previous option">${icon(ICONS.left)}</button>
@@ -54,6 +54,40 @@ export function initWardrobe({ hero, fig, figIn, S }) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const ring = $('#ring'), cap = $('#cap');
   let active = 'headwear', isOpen = false;
+
+  /* The bubble introduces him first, then turns into the invitation:
+     "Hi, I'm Michael" is erased letter by letter and "Tap me to remix my look" is typed in. */
+  const hintT = $('.hint__t'), hintEl = $('#hint');
+  const LINES = ['Tap me to', 'remix my look'];
+  const typed = (n) => { // the first n letters of the invitation, with its line break
+    const a = LINES[0].slice(0, n), b = LINES[1].slice(0, Math.max(0, n - LINES[0].length));
+    return b ? `${a}<br>${b}` : a;
+  };
+  function greet() {
+    if (reduce) { setTimeout(() => { hintT.innerHTML = typed(99); }, 2600); return; }
+    const hi = hintT.textContent;
+    let k = hi.length;
+    setTimeout(() => {
+      hintEl.classList.add('is-typing');
+      const erase = setInterval(() => {
+        hintT.textContent = hi.slice(0, --k);
+        if (k > 0) return;
+        clearInterval(erase);
+        let n = 0; const total = LINES[0].length + LINES[1].length;
+        setTimeout(() => {
+          const type = setInterval(() => {
+            hintT.innerHTML = typed(++n);
+            if (n >= total) { clearInterval(type); setTimeout(() => hintEl.classList.remove('is-typing'), 600); }
+          }, 55);
+        }, 260);
+      }, 45);
+    }, 2400); // long enough to read the hello once the bubble has appeared
+  }
+  // start once the page has finished its loading screen (or straight away when there isn't one)
+  const whenLoaded = () => (document.documentElement.classList.contains('is-loaded')
+    ? setTimeout(greet, document.documentElement.classList.contains('no-intro') ? 300 : 1300)
+    : requestAnimationFrame(whenLoaded));
+  whenLoaded();
 
   ring.innerHTML = BUBS.map(([k, l], i) =>
     `<button type="button" class="bub" data-b="${k}" style="--i:${i}" aria-label="${l}" tabindex="-1">${icon(ICONS[k])}<span>${l}</span></button>`).join('');

@@ -65,13 +65,14 @@ export function initWork(projects, onHover) {
   const hover = matchMedia('(hover:hover) and (pointer:fine)').matches;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const P = projects.filter((p) => CATS[p.cat] && (p.link || p.repo));
-  const count = (k) => P.filter((p) => p.cat === k).length;
 
   const list = $('#list');
-  // The whole row opens the project (a link stretched over it); "View live" sits above that link,
-  // so it can be its own link without nesting one inside the other.
-  list.innerHTML = P.map((p, i) => `
-    <li class="row${p.link ? ' is-live' : ''}" data-cat="${p.cat}" data-id="${esc(p.id)}" style="--c:${p.c};--t:${p.t}">
+  const byId = (id) => P.find((x) => x.id === id);
+
+  // One row. The whole row opens the project (a link stretched over it); "View live" sits above that
+  // link, so it can be its own link without nesting one inside the other.
+  const rowHTML = (p, i) => `
+    <li class="row${p.link ? ' is-live' : ''}" data-cat="${p.cat}" data-id="${esc(p.id)}" style="--c:${p.c};--t:${p.t};--n:${i}">
       <a class="r-hit" href="${caseOf(p.id) ? `/work/${esc(p.id)}/` : esc(p.link || p.repo)}" data-id="${esc(p.id)}" aria-label="${esc(p.name)}: open the project"></a>
       <span class="r-num" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>
       <span class="r-thumb" aria-hidden="true">${p.thumb ? `<img src="${esc(p.thumb)}" alt="" width="240" height="316" loading="lazy" decoding="async">` : mock(p)}</span>
@@ -86,30 +87,32 @@ export function initWork(projects, onHover) {
         ? `<a class="r-live" href="${esc(p.link)}" target="_blank" rel="noopener">View live ${icon(ICONS.out)}</a>`
         : `<a class="r-live r-live--code" href="${esc(p.repo)}" target="_blank" rel="noopener">View code ${icon(ICONS.out)}</a>`}
       <span class="r-go" aria-hidden="true">${icon(ICONS.arrow)}</span>
-    </li>`).join('');
+    </li>`;
 
-  // "Live" is the opening view: the featured projects. "All" adds everything else from GitHub.
-  const nFeat = P.filter((p) => p.featured).length;
-  $('#filters').innerHTML = [['live', 'Live', nFeat], ['all', 'All', P.length], ...Object.entries(CATS).filter(([k]) => count(k)).map(([k, v]) => [k, v[0], count(k)])]
-    .map(([k, l, n]) => `<button type="button" data-f="${k}" aria-pressed="${k === 'live'}">${l}<em>${n}</em></button>`).join('');
+  // Filters. "Live" (the opening view) is the six featured live projects. "All" is everything,
+  // including the extra GitHub projects, which appear nowhere else. Categories cover the main projects only.
+  const FILTERS = [
+    ['live', 'Live', (p) => p.featured],
+    ['all', 'All', () => true],
+    ...Object.entries(CATS).map(([k, v]) => [k, v[0], (p) => p.cat === k && !p.extra]),
+  ].map(([k, label, test]) => ({ k, label, items: P.filter(test) })).filter((f) => f.items.length);
+  $('#filters').innerHTML = FILTERS.map((f) => `<button type="button" data-f="${f.k}" aria-pressed="false">${f.label}<em>${f.items.length}</em></button>`).join('');
 
-  let vis = P; // what the filter shows, so the quick view steps through the same list
-  function setFilter(f) {
-    $$('#filters button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.f === f)));
-    let n = 0; vis = [];
-    $$('.row').forEach((r) => {
-      const p = P.find((x) => x.id === r.dataset.id);
-      const show = f === 'all' || (f === 'live' ? p.featured : r.dataset.cat === f);
-      r.hidden = !show; r.classList.remove('in');
-      if (show) { vis.push(p); r.querySelector('.r-num').textContent = String(vis.length).padStart(2, '0'); }
-      if (show && !reduce) { void r.offsetWidth; r.style.setProperty('--n', n++); r.classList.add('in'); }
-    });
+  // The list only ever holds the rows of the current filter, so what you see, what you hover
+  // and what the quick view steps through are always the same projects.
+  let vis = [];
+  function setFilter(k) {
+    const f = FILTERS.find((x) => x.k === k) || FILTERS[0];
+    $$('#filters button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.f === f.k)));
+    vis = f.items;
+    list.innerHTML = vis.map(rowHTML).join('');
+    if (!reduce) list.querySelectorAll('.row').forEach((r) => r.classList.add('in'));
   }
   $('#filters').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setFilter(b.dataset.f); });
   list.addEventListener('click', (e) => {
     const a = e.target.closest('a[data-id]'); if (!a) return;
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; // let new-tab clicks open the case study
-    e.preventDefault(); detail(P.find((p) => p.id === a.dataset.id));
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; // let new-tab clicks open the link
+    e.preventDefault(); detail(byId(a.dataset.id));
   });
 
   /* cursor preview card */
@@ -123,7 +126,7 @@ export function initWork(projects, onHover) {
       if (e.target.closest('.r-live')) { pt = 0; cur = null; return; }
       if (!row) return; pt = 1;
       if (row.dataset.id === cur) return;
-      cur = row.dataset.id; const p = P.find((x) => x.id === cur);
+      cur = row.dataset.id; const p = byId(cur);
       peek.style.setProperty('--t', p.t); peek.style.setProperty('--c', p.c);
       peek.classList.toggle('has-img', !!p.image);
       peek.innerHTML = `<span class="pk-cat">${p.link ? '<i></i>Live · ' : ''}${esc(CATS[p.cat][1])}</span>${shot(p, true)}${p.win
@@ -144,8 +147,8 @@ export function initWork(projects, onHover) {
   /* quick view: real captures, the facts, and the way into the case study */
   function media(p) {
     const k = caseOf(p.id);
-    const desk = k?.band?.find((x) => x.device === 'desktop')?.src || k?.sections?.find((x) => x.figure?.device === 'desktop')?.figure.src || p.image;
-    const phone = k?.band?.find((x) => x.device === 'mobile')?.src;
+    const desk = k?.band?.find((x) => x.device === 'desktop')?.src || k?.sections?.find((x) => x.figure?.device === 'desktop')?.figure.src || p.shots?.[0] || p.image;
+    const phone = k?.band?.find((x) => x.device === 'mobile')?.src || p.shots?.[1];
     if (!desk) return `<div class="qv-mock">${mock(p)}</div>`;
     return `<div class="qv-comp${phone ? ' has-phone' : ''}">
       <div class="qv-desk"><span class="qv-bar" aria-hidden="true"><i></i><i></i><i></i></span><img src="${esc(desk)}" alt="${esc(p.name)} on desktop" width="1800" height="1125"></div>
@@ -171,8 +174,9 @@ export function initWork(projects, onHover) {
       <div class="qv-copy">
         <p class="qv-cat">${esc(CATS[p.cat][1])}</p>
         <h3 id="qvTitle">${esc(p.name)}</h3>
-        ${k ? `<p class="qv-head">${esc(k.headline)}</p>` : ''}
+        ${k || p.headline ? `<p class="qv-head">${esc(k ? k.headline : p.headline)}</p>` : ''}
         <p class="qv-line">${esc(p.line)}</p>
+        ${p.win ? `<p class="qv-win"><b>${esc(p.win[0])}</b>${esc(p.win[1])}</p>` : ''}
         ${p.metrics?.length ? `<dl class="qv-stats">${p.metrics.map(([v, l]) => `<div><dt>${esc(v)}</dt><dd>${esc(l || '')}</dd></div>`).join('')}</dl>` : ''}
         <dl class="qv-meta">${metaOf(p).map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>
         <div class="qv-actions">
@@ -204,7 +208,7 @@ export function initWork(projects, onHover) {
         if (e.key === 'ArrowLeft') render(cur - 1, -1);
       });
     }
-    render(vis.indexOf(p));
+    render(Math.max(0, vis.indexOf(p)));
     dlg.onclose = () => { if (opener?.focus && document.contains(opener)) opener.focus({ preventScroll: true }); };
     dlg.showModal(); dlg.querySelector('.qv-x').focus();
   }
