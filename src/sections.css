@@ -417,3 +417,12 @@ h2 { margin: 0; font: var(--d-w) clamp(36px, 4.6vw, 64px) / 1 var(--display); le
   .foot { justify-content: center; text-align: center; }
   .buddy { width: 60px; height: 60px; right: 14px; bottom: 14px; }
 }
+
+/* contact form: sending and sent */
+.form-msg a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.send:disabled { opacity: 0.7; cursor: progress; }
+.sent { display: grid; justify-items: start; gap: 12px; padding: clamp(12px, 3vh, 40px) 0; animation: rin 0.5s var(--ease) both; }
+.sent__tick { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: #fff; }
+.sent__tick svg { width: 26px; height: 26px; fill: none; stroke: #0b0b0d; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.sent h3 { margin: 4px 0 0; font: var(--d-w) clamp(22px, 2.4vw, 30px) / 1.1 var(--display); letter-spacing: -0.03em; }
+.sent p { margin: 0; max-width: 34ch; color: #b9b9c2; line-height: 1.6; }

@@ -62,7 +62,7 @@ export function contactMarkup(c) {
               ${['Freelance project', 'Full-time role', 'Collaboration', 'Just saying hi'].map((t, i) => `<label><input type="radio" name="topic" value="${t}"${i ? '' : ' checked'}><span>${t}</span></label>`).join('')}
             </fieldset>
             <div class="field"><label for="f-msg">Message</label><textarea id="f-msg" name="message" maxlength="5000" placeholder="A few lines about the project or role" required></textarea><span class="err" data-err="message"></span></div>
-            <div class="hp" aria-hidden="true"><label for="f-web">Leave this empty</label><input id="f-web" name="website" tabindex="-1" autocomplete="off"></div>
+            <div class="hp" aria-hidden="true"><label for="f-web">Leave this empty</label><input id="f-web" name="_gotcha" tabindex="-1" autocomplete="off"></div>
             <button type="submit" class="send" id="send">Send message ${sendIco}</button>
             <p class="form-msg" id="formMsg" role="status"></p>
           </form>
@@ -77,9 +77,9 @@ export function contactMarkup(c) {
   </footer>`;
 }
 
-/* Contact form: validates in place. Until a sending service is connected, a valid message
-   opens the visitor's email app with everything they typed already filled in. */
-export function initContactForm(email) {
+/* Contact form: validates in place, then sends the message through Formspree without leaving
+   the page. If sending fails (offline, blocked), the visitor gets a ready-filled email instead. */
+export function initContactForm(email, endpoint) {
   const form = document.getElementById('contactForm'); if (!form) return;
   const msg = document.getElementById('formMsg');
   const v = (n) => (form.elements[n].value || '').trim();
@@ -96,15 +96,43 @@ export function initContactForm(email) {
     return ok;
   };
   form.addEventListener('input', (e) => { if (e.target.getAttribute('aria-invalid') === 'true') validate(); });
-  form.addEventListener('submit', (e) => {
+  const send = form.querySelector('#send'), sendLabel = send.innerHTML;
+  const mailto = () => `mailto:${email}?subject=${encodeURIComponent(`${form.elements.topic.value}: from ${v('name')}`)}&body=${encodeURIComponent(`${v('message')}\n\n${v('name')}\n${v('email')}`)}`;
+  const bad = (html) => { msg.className = 'form-msg bad'; msg.innerHTML = html; };
+
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
     msg.textContent = ''; msg.className = 'form-msg';
-    if (v('website')) return; // spam trap
+    if (v('_gotcha')) return; // spam trap: people never see this field
     if (!validate()) { form.querySelector('[aria-invalid="true"]')?.focus(); return; }
-    const topic = form.elements.topic.value;
-    const subject = encodeURIComponent(`${topic}: from ${v('name')}`);
-    const body = encodeURIComponent(`${v('message')}\n\n${v('name')}\n${v('email')}`);
-    window.location.href = `mailto:${email}?subject=${subject}&body=${body}`;
-    msg.textContent = 'Your email app should open with your message ready to send. If it doesn’t, write to me at ' + email + '.';
+    if (!endpoint) { window.location.href = mailto(); return; }
+
+    send.disabled = true; send.textContent = 'Sending…'; form.setAttribute('aria-busy', 'true');
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: v('name'), email: v('email'), topic: form.elements.topic.value, message: v('message'),
+          _subject: `${form.elements.topic.value}: from ${v('name')}`, _replyto: v('email'), _gotcha: v('_gotcha'),
+        }),
+      });
+      if (res.ok) {
+        // replace the form with a thank-you, in the same card
+        const first = v('name').split(/\s+/)[0];
+        form.innerHTML = `<div class="sent" role="status"><span class="sent__tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+          <h3>Thanks, ${first.replace(/[<>&"]/g, '')}. Message sent.</h3><p>It’s in my inbox. I usually reply within a day, at the email you gave.</p></div>`;
+        return;
+      }
+      // Formspree explains what was wrong with each field
+      const data = await res.json().catch(() => ({}));
+      const errs = data.errors || [];
+      errs.forEach((x) => { if (x.field && form.elements[x.field]) fieldErr(x.field, x.message); });
+      bad(`${errs.find((x) => !x.field)?.message || 'That didn’t go through.'} You can also <a href="${mailto()}">send it by email</a>.`);
+    } catch {
+      bad(`Couldn’t reach the server. Check your connection, or <a href="${mailto()}">send it by email</a> instead.`);
+    } finally {
+      if (form.contains(send)) { send.disabled = false; send.innerHTML = sendLabel; form.removeAttribute('aria-busy'); }
+    }
   });
 }

@@ -26,10 +26,13 @@ export const content = {
   trustedBy: { before: 'Trusted by studios and founders, with ', strong: '30+ projects', after: ' shipped' },
 
   // Small circles beside the trust line: clients from the Work section.
+  // Client logos, taken from each client's own site (Sofia's mark is redrawn from its "S" badge).
   clientAvatars: [
-    { initials: 'MS' }, // Mide Shotzx
-    { initials: 'EG' }, // El-Global Business
-    { initials: 'RT' }, // Relevance Touch
+    { src: '/clients/el-global.webp', alt: 'El-Global Business' },
+    { src: '/clients/mide-shotzx.webp', alt: 'Mide Shotzx' },
+    { src: '/clients/slazor.svg', alt: 'Slazor' },
+    { src: '/clients/relevance.webp', alt: 'Relevance Touch' },
+    { src: '/clients/sofia.svg', alt: 'Sofia' },
   ],
 
   nav: [
@@ -195,7 +198,7 @@ export const content = {
       metrics: [],
       link: 'https://beyond-code-101-signup.vercel.app', repo: 'https://github.com/Michael-ai470/BYC-101-signup',
     },
-    // ── Motion lab: small builds that each show one skill. Hidden until a live link or repo is set. ──
+    // ── Motion lab: small builds that each show one skill (shown under All and Motion lab) ──
     {
       id: 'halcyon', extra: true, name: 'Halcyon Estate', cat: 'lab', c: '#2F8F86', t: '#DCF1EE', year: '2026',
       image: '/work/halcyon.webp', thumb: '/work/thumbs/halcyon.webp',
@@ -204,8 +207,8 @@ export const content = {
       role: 'Concept, 3D scene and motion',
       tags: ['Three.js', 'WebGL', 'Scroll-driven', 'Hero'],
       metrics: [],
-      link: '', // TODO: live URL once deployed (e.g. https://halcyon-estate-hero.vercel.app)
-      repo: '', // TODO: https://github.com/Michael-ai470/Halcyon-Estate-Hero once pushed
+      link: 'https://halcyon-estate-hero.vercel.app',
+      repo: 'https://github.com/Michael-ai470/Halcyon-Estate-Hero',
     },
     {
       id: 'outpost', extra: true, name: 'Outpost', cat: 'lab', c: '#C9463A', t: '#FBE0DA', year: '2026',
@@ -215,8 +218,8 @@ export const content = {
       role: 'Concept, illustration in code and motion',
       tags: ['SVG', 'Web Animations', 'Parallax', 'Prototype'],
       metrics: [],
-      link: '', // TODO: live URL once deployed
-      repo: '', // TODO: https://github.com/Michael-ai470/Outpost-Scenes once pushed
+      link: 'https://outpost-scenes.vercel.app',
+      repo: 'https://github.com/Michael-ai470/Outpost-Scenes',
     },
     {
       id: 'motion-kit', name: 'Web Motion Kit', cat: 'tool', kind: 'motion', c: '#E4572E', t: '#FCE3DA', year: '2026',
@@ -264,5 +267,7 @@ export const content = {
   contact: {
     title: "Let's build something good.",
     text: 'Have a role, a project or an idea? Send a note and I will get back to you.',
+    // messages from the form are delivered by Formspree to Michael's inbox
+    formspree: 'https://formspree.io/f/xwlbvqep',
   },
 };

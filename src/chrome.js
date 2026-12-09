@@ -2,6 +2,7 @@
    top bar with the live avatar logo, the menu drawer, film grain, live favicon. */
 import { content as c } from './content.js';
 import { Mini, liveFavicon } from './avatar/mini.js';
+import { MENU_GROUPS } from './work-groups.js';
 
 // A section title with its number tag. The last word and the tag are kept together.
 export const dsTitle = (text, n) => {
@@ -34,7 +35,16 @@ export function chromeMarkup() {
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
     </button>
     <ul class="drawer__links">
-      ${c.nav.map((n, i) => `<li style="--i:${i}"><a href="${esc(n.href)}"><span class="drawer__num">0${i + 1}</span>${esc(n.label)}</a></li>`).join('')}
+      ${c.nav.map((n, i) => n.label === 'Work' ? `<li style="--i:${i}" class="drawer__work">
+        <button type="button" class="drawer__toggle" aria-expanded="false" aria-controls="workMenu"><span class="drawer__num">0${i + 1}</span>Work<svg class="drawer__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <div class="drawer__sub" id="workMenu"><div class="drawer__subin">
+          ${MENU_GROUPS.map((g) => `<a class="wg" href="/#work/${g.k}">
+            <span class="wg__dots" aria-hidden="true">${g.items.slice(0, 3).map((p) => `<i style="background:${p.c}"></i>`).join('')}</span>
+            <span class="wg__t"><b>${esc(g.menu)}</b><small>${esc(g.note)}</small></span>
+            <em>${g.items.length}</em>
+          </a>`).join('')}
+        </div></div>
+      </li>` : `<li style="--i:${i}"><a href="${esc(n.href)}"><span class="drawer__num">0${i + 1}</span>${esc(n.label)}</a></li>`).join('')}
     </ul>
     <div class="drawer__foot">
       <a class="drawer__mail" href="mailto:${esc(c.email)}">${esc(c.email)} ${arrowIcon}</a>
@@ -77,6 +87,13 @@ export function initChrome() {
   closeBtn.addEventListener('click', () => setMenu(false));
   backdrop.addEventListener('click', () => setMenu(false));
   drawer.querySelectorAll('.drawer__links a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
+  // Work opens a list of groups (Live projects, Case studies, All work...) in place
+  const toggle = drawer.querySelector('.drawer__toggle');
+  toggle?.addEventListener('click', () => {
+    const open = toggle.getAttribute('aria-expanded') !== 'true';
+    toggle.setAttribute('aria-expanded', String(open));
+    drawer.querySelector('.drawer__work').classList.toggle('is-open', open);
+  });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && drawer.classList.contains('is-open')) setMenu(false);
   });

@@ -1,4 +1,5 @@
 import { dsTitle } from '../chrome.js';
+import { GROUPS, groupFromHash } from '../work-groups.js';
 /* Work section: filterable project list, a preview card that follows the cursor,
    and a detail sheet. Adapted from the Anderson portfolio (home.js + core.js). */
 
@@ -89,13 +90,9 @@ export function initWork(projects, onHover) {
       <span class="r-go" aria-hidden="true">${icon(ICONS.arrow)}</span>
     </li>`;
 
-  // Filters. "Live" (the opening view) is the six featured live projects. "All" is everything,
-  // including the extra GitHub projects, which appear nowhere else. Categories cover the main projects only.
-  const FILTERS = [
-    ['live', 'Live', (p) => p.featured],
-    ['all', 'All', () => true],
-    ...Object.entries(CATS).map(([k, v]) => [k, v[0], (p) => p.cat === k && !p.extra]),
-  ].map(([k, label, test]) => ({ k, label, items: P.filter(test) })).filter((f) => f.items.length);
+  // Filters come from work-groups.js (shared with the Work menu). "Live" (the opening view) is the six
+  // featured live projects; "All" is everything, including the extra GitHub projects, which appear nowhere else.
+  const FILTERS = GROUPS;
   $('#filters').innerHTML = FILTERS.map((f) => `<button type="button" data-f="${f.k}" aria-pressed="false">${f.label}<em>${f.items.length}</em></button>`).join('');
 
   // The list only ever holds the rows of the current filter, so what you see, what you hover
@@ -213,5 +210,18 @@ export function initWork(projects, onHover) {
     dlg.showModal(); dlg.querySelector('.qv-x').focus();
   }
 
-  setFilter('live');
+  // links such as /#work/case (from the Work menu) open the list on that group
+  const fromHash = (scroll) => {
+    const k = groupFromHash(); if (!k) return false;
+    setFilter(k);
+    if (scroll) document.getElementById('work')?.scrollIntoView({ block: 'start' });
+    return true;
+  };
+  if (!fromHash(false)) setFilter('live');
+  else {
+    // arriving from another page: scroll once the loading screen has gone
+    const go = () => (document.documentElement.classList.contains('is-loaded') ? setTimeout(() => fromHash(true), 60) : requestAnimationFrame(go));
+    go();
+  }
+  addEventListener('hashchange', () => fromHash(true));
 }

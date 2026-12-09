@@ -198,7 +198,7 @@ if (!d) {
   initChrome();
   Mini(document.querySelector('#ctFace'), 'C', undefined, { mood: 'wink' });
   wireVisuals(document);
-  initContactForm(c.email);
+  initContactForm(c.email, c.contact.formspree);
   document.querySelector('#copyMail')?.addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(c.email); toast(`Email copied: ${c.email}`); } catch { toast(c.email); }
   });

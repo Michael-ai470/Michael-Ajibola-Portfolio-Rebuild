@@ -25,7 +25,7 @@ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matc
 const avatars = c.clientAvatars
   .map((a) =>
     a.src
-      ? `<img class="avatar" src="${esc(a.src)}" alt="${esc(a.alt || '')}" width="88" height="88" />`
+      ? `<img class="avatar" src="${esc(a.src)}" alt="${esc(a.alt || '')}" title="${esc(a.alt || '')}" width="88" height="88" />`
       : `<span class="avatar avatar--initials" aria-hidden="true">${esc(a.initials)}</span>`,
   )
   .join('');
@@ -101,7 +101,7 @@ Mini(document.querySelector('#ctFace'), 'C', undefined, { mood: 'wink' });
 
 // ── Sections ────────────────────────────────────────────────
 initWork(c.projects);
-initContactForm(c.email);
+initContactForm(c.email, c.contact.formspree);
 
 // "Get in touch" takes you to the contact section and puts the cursor in the form,
 // instead of opening a mail app. It jumps rather than glides: a smooth scroll would
