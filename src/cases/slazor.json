@@ -1,0 +1,148 @@
+{
+ "slug": "slazor",
+ "name": "Slazor",
+ "repo": "https://github.com/Michael-ai470/Slazor-Website-Redesign",
+ "linkCommits": false,
+ "live": "https://slazor.vercel.app",
+ "headline": "A studio website you step into",
+ "eyebrow": "Client · Studio website redesign · Case study",
+ "intro": "Slazor Limited is a software and design studio, and I lead its technical direction as CTO. The redesign turns the studio's portfolio into one live scene: a hall of hexagonal pillars and a cloud of light that takes a new shape for every project as you move through the index.",
+ "meta": [
+  ["Role", "Front-end engineering, the WebGL scene and interaction, as Slazor's CTO"],
+  ["Timeline", "Published 8 December 2026"],
+  ["Stack", "Three.js with custom shaders, plain JavaScript modules, CSS, Geist and Geist Mono, Vercel"],
+  ["Scope", "Hold-to-enter gate, a 14-project index with a live form for each, project pages, About, Info and pricing, intro-call booking"]
+ ],
+ "stats": [
+  ["14", "projects, each with its own shape in the particle cloud"],
+  ["15,000", "points in the cloud on large screens, 9,000 on small ones"],
+  ["28", "days of intro-call slots, shown in the visitor's own time zone"],
+  ["0", "seconds the interface waits for WebGL to load"]
+ ],
+ "band": [
+  { "src": "/work/slazor/home-desktop.webp", "device": "desktop" },
+  { "src": "/work/slazor/home-tablet.webp", "device": "tablet" },
+  { "src": "/work/slazor/home-mobile.webp", "device": "mobile" }
+ ],
+ "sections": [
+  {
+   "label": "The idea",
+   "title": "One scene instead of a grid of thumbnails",
+   "body": [
+    "Slazor's work runs from fintech and property to identity and training. A grid of screenshots makes those all look alike. Instead, the home page is a single scene: one cloud of points that reshapes itself for each project in the index. It becomes the hex-S monogram for Slazor, an exchange symbol for Prestmit, a house for Homevy, a stack of coins, a card, a network and a globe for the About page.",
+    "The cloud reacts to the cursor. Points drift away from it, brighten and spread wider the more you stir them, so the page answers you before you have clicked anything."
+   ],
+   "bullets": [],
+   "figure": null,
+   "visual": null,
+   "code": null
+  },
+  {
+   "label": "Decision",
+   "title": "A gate that sets the pace",
+   "body": [
+    "The site opens on a dot-matrix hexagon with the S picked out in brighter dots. Hold the mark, or hold Space or Enter, and the dots light up from the bottom over about a second and a quarter. Let go early and the light drains back. Once you have entered, the gate stays away for the rest of the visit.",
+    "The pause is short, but it frames everything after it as a studio's space rather than another landing page, and it gives the scene a moment to get ready."
+   ],
+   "bullets": [],
+   "figure": {
+    "src": "/work/slazor/gate-desktop.webp",
+    "device": "desktop",
+    "caption": "The entry gate: a hexagon of dots with the S mark, and one instruction, hold to enter."
+   },
+   "visual": null,
+   "code": null
+  },
+  {
+   "label": "Engineering",
+   "title": "The interface never waits for WebGL",
+   "body": [
+    "The scene is the heaviest part of the site, so it is loaded separately. The menus, the index, the project pages and the booking card work straight away. Anything that needs the scene is queued and run as soon as it is ready. On a device without WebGL the page switches to a plain fallback, and everything else still works."
+   ],
+   "bullets": [],
+   "figure": null,
+   "visual": null,
+   "code": {
+    "file": "js/main.js",
+    "snippet": "let visual = null;\nconst pending = [];\nconst V = (fn) => (visual ? fn(visual) : pending.push(fn));\nimport(\"./visual.js\")\n  .then(({ createVisual }) => {\n    visual = createVisual($(\"#scene\"));\n    if (!visual) throw new Error(\"no webgl\");\n    pending.splice(0).forEach((fn) => fn(visual));\n  })\n  .catch(() => body.classList.add(\"no-webgl\"));"
+   }
+  },
+  {
+   "label": "Project pages",
+   "title": "Every project gets its own page in the same scene",
+   "body": [
+    "Opening a project keeps you in the hall. The page brings in the headline, the key number, the client, the role and the tags, followed by the work itself as images, video or a type panel, with a link to the live product where there is one.",
+    "Each project has its own link, so a single case can be sent to a client, and the back button behaves the way people expect."
+   ],
+   "bullets": [],
+   "figure": {
+    "src": "/work/slazor/case-desktop.webp",
+    "device": "desktop",
+    "caption": "The Prestmit page: headline, 1M+ users, client and role on the left, the web app and the marketing site on the right."
+   },
+   "visual": null,
+   "code": null
+  },
+  {
+   "label": "Conversion",
+   "title": "Book a call without leaving the site",
+   "body": [
+    "Start a project opens a booking card instead of a contact form. It offers weekday slots between 10:00 and 17:00 Nigeria time, in 30-minute steps, at least three hours ahead and up to 28 days out. The times are shown in the visitor's own time zone, with a 12 or 24-hour switch.",
+    "If the request can't be sent, the card opens a ready-written email with the date, time and details filled in, so no lead is lost."
+   ],
+   "bullets": [],
+   "figure": {
+    "src": "/work/slazor/booking-desktop.webp",
+    "device": "desktop",
+    "caption": "The booking card: a 30-minute project intro, a month view, and the open times for the chosen day."
+   },
+   "visual": null,
+   "code": null
+  },
+  {
+   "label": "Details",
+   "title": "Small things that say studio",
+   "body": [
+    "A live clock set to Nigeria time, a readout of the cursor's position, a light film grain and bracketed mono labels give the site the feel of a working studio. The About page turns the cloud into a turning globe, next to the studio's email and WhatsApp and a short account of who Slazor is."
+   ],
+   "bullets": [],
+   "figure": {
+    "src": "/work/slazor/about-desktop.webp",
+    "device": "desktop",
+    "caption": "About: the cloud becomes a globe, next to contacts, services and the studio's story."
+   },
+   "visual": null,
+   "code": null
+  }
+ ],
+ "gallery": [
+  { "src": "/work/slazor/case-mobile.webp", "device": "mobile", "caption": "A project page on a phone, with the details stacked above the work." },
+  { "src": "/work/slazor/booking-mobile.webp", "device": "mobile", "caption": "Booking on a phone: the same steps, sized for one hand." }
+ ],
+ "challenges": [
+  {
+   "problem": "A cloud of 15,000 moving points is a lot for a phone.",
+   "cause": "Every point is animated on the graphics chip each frame, and phone screens have very dense pixels.",
+   "fix": "Small screens get 9,000 points, and the drawing resolution is capped at twice the screen's normal pixel size.",
+   "evidence": "visual.js: N = small ? 9000 : 15000, and the pixel ratio is limited to 2"
+  },
+  {
+   "problem": "Constant motion is uncomfortable for some visitors.",
+   "cause": "The cloud swirls, spins and plays a long arrival animation by default.",
+   "fix": "With reduced motion switched on, the swirl drops to a fifth, the spin stops and the arrival takes 0.6 seconds instead of 2.8.",
+   "evidence": "visual.js: uTurb, spin.kick and intro.dur all read prefers-reduced-motion"
+  },
+  {
+   "problem": "Booking across time zones is easy to get wrong.",
+   "cause": "The studio keeps Nigeria hours, but clients book from London, Toronto or Dubai.",
+   "fix": "Slots are generated from the studio's opening hours in universal time and only labelled in the visitor's zone. The visitor's own zone is first in the list, followed by Lagos, London, Berlin, New York, Toronto and Dubai.",
+   "evidence": "buildSlots(): OPEN_UTC, SLOT_MIN, LEAD_HOURS and DAYS_AHEAD"
+  }
+ ],
+ "reflection": {
+  "held_up": "Treating the index as the main way through the site. One list, one scene, and every project a click away.",
+  "hard": "Getting fourteen recognisable shapes out of one cloud of points, each one readable from a distance and in motion.",
+  "next": "Bring the studio's training side into the same scene, with cohort dates that can be booked the same way as an intro call."
+ },
+ "visuals": {}
+}

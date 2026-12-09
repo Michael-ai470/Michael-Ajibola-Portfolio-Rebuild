@@ -2,7 +2,7 @@ import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 
 // Home page plus one real page per case study, so each has its own URL (/work/<slug>/).
-const cases = ['mide-shotzx', 'el-global', 'sofia', 'motion-kit', 'voiceledger'];
+const cases = ['el-global', 'mide-shotzx', 'slazor', 'sofia', 'winter-store', 'voiceledger', 'motion-kit'];
 
 export default defineConfig({
   build: {

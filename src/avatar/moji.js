@@ -313,6 +313,10 @@ ${sq?`<path d="M${cx-eW+3} ${Sy+2}C${cx-eW/2} ${Sy-5} ${cx+eW/2} ${Sy-5} ${cx+eW
 
   /* ---- eyewear ---- */
   let ew='',showEyes=true;
+  // slim professional frames: thin dark rims, narrow rectangular lenses, a fine bridge
+  if(s.eyewear==='slim'){ew=`<path d="M114 204L84 201M286 204L316 201" stroke="#17171A" stroke-width="3" stroke-linecap="round"/>
+<rect x="114" y="191" width="74" height="44" rx="13" fill="#fff" fill-opacity=".08" stroke="#17171A" stroke-width="3.4"/><rect x="212" y="191" width="74" height="44" rx="13" fill="#fff" fill-opacity=".08" stroke="#17171A" stroke-width="3.4"/>
+<path d="M188 205Q200 198 212 205" stroke="#17171A" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M124 201l12-4M222 201l12-4" stroke="#fff" stroke-opacity=".6" stroke-width="2.4" stroke-linecap="round"/>`;}
   if(s.eyewear==='round'){ew=`<path d="M118 208L84 202M282 208L316 202" stroke="url(#${p}au)" stroke-width="3.6" stroke-linecap="round"/>
 <circle cx="150" cy="212" r="32" fill="#fff" fill-opacity=".1" stroke="url(#${p}au)" stroke-width="4"/><circle cx="250" cy="212" r="32" fill="#fff" fill-opacity=".1" stroke="url(#${p}au)" stroke-width="4"/>
 <path d="M182 208Q200 198 218 208" stroke="url(#${p}au)" stroke-width="3.6" fill="none"/><path d="M132 196q8-8 20-9M232 196q8-8 20-9" stroke="#fff" stroke-opacity=".7" stroke-width="3" fill="none" stroke-linecap="round"/>`;}

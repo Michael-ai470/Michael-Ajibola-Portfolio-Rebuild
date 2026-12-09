@@ -3,11 +3,11 @@
 import { SKINS, SKIN_N, HAIRC, HAIRC_N, EYEC, EYEC_N, COLORS, COLORS_N } from './moji.js';
 
 // Default look, matched to Michael's photo: deep brown skin, short black natural hair,
-// clean-shaven, almond dark-brown eyes, white dress shirt with a slim dark tie.
+// clean-shaven, almond dark-brown eyes, slim professional glasses, white dress shirt with a slim dark tie.
 export const DEF = {
   skin: 8, face: 'oval', eyeShape: 'almond', nose: 'broad', lips: 'full',
   hairColor: 0, hair: 'short', hairH: 8, headwear: 'none', hwColor: 1,
-  eyewear: 'none', beard: 'none', mood: 'smile', eyeColor: 0, lashes: 'off',
+  eyewear: 'slim', beard: 'none', mood: 'smile', eyeColor: 0, lashes: 'off',
   detail: 'none', earring: 'none', chain: 'none', outfit: 'shirt', outfitColor: 2,
 };
 
@@ -15,7 +15,7 @@ export const OPT = {
   hair: [['short', 'Short natural'], ['fade', 'Line-up'], ['crop', 'Crop'], ['afro', 'Afro'], ['puffs', 'Puffs'], ['bun', 'Bun'], ['locs', 'Locs'], ['braids', 'Braids'], ['long', 'Long'], ['bob', 'Bob'], ['bald', 'Bald']],
   mood: [['smile', 'Smile'], ['grin', 'Big grin'], ['laugh', 'Laugh'], ['wink', 'Wink'], ['wow', 'Wow'], ['smirk', 'Smirk'], ['chill', 'Chill']],
   beard: [['none', 'Clean shaven'], ['stubble', 'Stubble'], ['mustache', 'Moustache'], ['goatee', 'Goatee'], ['light', 'Light'], ['full', 'Full beard']],
-  eyewear: [['none', 'No glasses'], ['round', 'Round'], ['square', 'Square'], ['wayfarer', 'Classic shades'], ['shades', 'Rounded shades'], ['shield', 'Shield']],
+  eyewear: [['none', 'No glasses'], ['slim', 'Slim frames'], ['round', 'Round'], ['square', 'Square'], ['wayfarer', 'Classic shades'], ['shades', 'Rounded shades'], ['shield', 'Shield']],
   headwear: [['none', 'No headwear'], ['fila', 'Fila'], ['docker', 'Short beanie'], ['backcap', 'Backwards cap'], ['durag', 'Durag'], ['beanie', 'Beanie'], ['cap', 'Cap'], ['wrap', 'Head wrap']],
   earring: [['none', 'No earrings'], ['stud', 'Stud'], ['hoop', 'Hoop'], ['cross', 'Cross']],
   chain: [['none', 'No chain'], ['beads', 'Beads'], ['silver', 'Silver'], ['gold', 'Gold']],
@@ -35,10 +35,12 @@ export const MM = (() => {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
     for (const k in DEF) if (typeof saved[k] === typeof DEF[k]) st[k] = saved[k];
+    // v2 (December 2026): glasses became part of the default look. Looks saved before that get them once.
+    if (saved.v !== 2 && saved.eyewear === 'none') st.eyewear = DEF.eyewear;
   } catch (e) { /* private mode or bad JSON: keep defaults */ }
   const subs = [];
   const emit = () => {
-    try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* ignore */ }
+    try { localStorage.setItem(KEY, JSON.stringify({ ...st, v: 2 })); } catch (e) { /* ignore */ }
     for (const f of subs) f(st);
   };
   const pick = (a) => a[Math.floor(Math.random() * a.length)][0];

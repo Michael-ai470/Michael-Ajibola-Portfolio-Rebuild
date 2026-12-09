@@ -1,11 +1,14 @@
 import '@fontsource/syne/600.css';
+import '@fontsource/syne/700.css';
 import '@fontsource/syne/800.css';
 import '@fontsource/montserrat/400.css';
 import '@fontsource/montserrat/500.css';
 import '@fontsource/montserrat/600.css';
+import '@fontsource/montserrat/700.css';
 import './style.css';
 import './sections.css';
-import './playground.css';
+import './results.css';
+import './story.css';
 import { content as c } from './content.js';
 import { Stage } from './avatar/stage.js';
 import { Mini } from './avatar/mini.js';
@@ -14,7 +17,7 @@ import { initWardrobe, wardrobeMarkup, toast } from './avatar/wardrobe.js';
 import { workMarkup, initWork } from './sections/work.js';
 import { resumeMarkup, contactMarkup, initContactForm } from './sections/resume.js';
 import { resultsMarkup, initResults } from './sections/results.js';
-import { playgroundMarkup, initPlayground } from './sections/playground.js';
+import { storyMarkup, initStory } from './sections/story.js';
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -77,7 +80,7 @@ document.querySelector('#app').innerHTML = `
 
     ${workMarkup}
     ${resultsMarkup(c.results)}
-    ${playgroundMarkup()}
+    ${storyMarkup()}
     ${resumeMarkup(c.resume)}
   </main>
 
@@ -99,8 +102,19 @@ Mini(document.querySelector('#ctFace'), 'C', undefined, { mood: 'wink' });
 // ── Sections ────────────────────────────────────────────────
 initWork(c.projects);
 initContactForm(c.email);
+
+// "Get in touch" takes you to the contact section and puts the cursor in the form,
+// instead of opening a mail app. It jumps rather than glides: a smooth scroll would
+// play the whole Playground story on the way down.
+document.querySelector('.hero .cta')?.addEventListener('click', (e) => {
+  const ct = document.querySelector('#contact'); if (!ct) return;
+  e.preventDefault();
+  ct.scrollIntoView({ block: 'start' });
+  history.replaceState(null, '', '#contact');
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) document.querySelector('#f-name')?.focus({ preventScroll: true });
+});
 initResults();
-initPlayground();
+initStory();
 
 document.querySelector('#copyMail').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(c.email); toast(`Email copied: ${c.email}`); }

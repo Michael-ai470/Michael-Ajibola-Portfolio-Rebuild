@@ -3,10 +3,10 @@
  "name": "Sofia",
  "repo": "https://github.com/Michael-ai470/Sofia",
  "linkCommits": false,
- "live": null,
+ "live": "https://sofia.ng",
  "headline": "29 document tools that never keep your credits for nothing",
  "eyebrow": "Client · AI document platform · Case study",
- "intro": "Sofia is a Flask app that turns a CV, a business idea or a stack of candidate CVs into a finished document: a rewrite, a cover letter, a business plan, a ranked shortlist. It is priced in naira credits, paid by bank transfer or card, and built for people in Nigeria and the rest of Africa who need documents that will be read by someone who can say no. It is not deployed yet; this is a look at how it is built.",
+ "intro": "Sofia is a Flask app that turns a CV, a business idea or a stack of candidate CVs into a finished document: a rewrite, a cover letter, a business plan, a ranked shortlist. It is priced in naira credits, paid by bank transfer or card, and built for people in Nigeria and the rest of Africa who need documents that will be read by someone who can say no. It is live at sofia.ng.",
  "meta": [
   [
    "Role",
@@ -22,7 +22,7 @@
   ],
   [
    "Scope",
-   "29 tools across 7 engines, credits and payments, admin panel, PDF/Word export. Not publicly deployed"
+   "29 tools across 7 engines, credits and payments, admin panel, PDF/Word export"
   ]
  ],
  "stats": [
@@ -47,7 +47,20 @@
    "automated tests (credits, money, async jobs, export)"
   ]
  ],
- "band": [],
+ "band": [
+  {
+   "src": "/work/sofia/home-desktop.webp",
+   "device": "desktop"
+  },
+  {
+   "src": "/work/sofia/home-tablet.webp",
+   "device": "tablet"
+  },
+  {
+   "src": "/work/sofia/home-mobile.webp",
+   "device": "mobile"
+  }
+ ],
  "sections": [
   {
    "label": "The problem",

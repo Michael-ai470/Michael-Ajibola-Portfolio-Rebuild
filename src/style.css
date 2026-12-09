@@ -7,6 +7,10 @@
   --dark: #0b0b0d;
   --pad: clamp(16px, 4.5vw, 64px);
   --display: 'Syne', 'Arial Black', sans-serif;
+  /* Display type: one face (Syne), three jobs. Section titles are the loudest (--t-title),
+     page and figure headings take the same weight at their own size, list names stay at 600. */
+  --d-w: 700;
+  --t-title: clamp(56px, 7.2vw, 112px);
   --body: 'Montserrat', system-ui, sans-serif;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --hero-h: max(100svh, 760px);

@@ -1,10 +1,12 @@
 /* Case study pages: /work/<slug>/. One renderer, data per project in src/cases/<slug>.json
    (researched from each repo's code, docs and commit history). */
 import '@fontsource/syne/600.css';
+import '@fontsource/syne/700.css';
 import '@fontsource/syne/800.css';
 import '@fontsource/montserrat/400.css';
 import '@fontsource/montserrat/500.css';
 import '@fontsource/montserrat/600.css';
+import '@fontsource/montserrat/700.css';
 import './style.css';
 import './sections.css';
 import './case.css';
@@ -20,7 +22,8 @@ import { renderVisual, wireVisuals } from './case-visuals.js';
 document.documentElement.classList.add('is-loaded', 'no-intro');
 
 const CASES = import.meta.glob('./cases/*.json', { eager: true, import: 'default' });
-const ORDER = c.projects.map((p) => p.id);
+// only projects that have a case study take part in the numbering and the "next case" link
+const ORDER = c.projects.map((p) => p.id).filter((id) => CASES[`./cases/${id}.json`]);
 const slug = document.body.dataset.case;
 const d = CASES[`./cases/${slug}.json`];
 const project = c.projects.find((p) => p.id === slug) || {};
@@ -169,7 +172,7 @@ if (!d) {
       <p class="cs-intro">${rich(d.intro)}</p>
       <div class="cs-actions">
         ${d.live ? `<a class="btn dark" href="${esc(d.live)}" target="_blank" rel="noopener">Visit the live site ${ico(I.out)}</a>` : ''}
-        ${slug !== 'sofia' ? `<a class="btn line" href="${esc(d.repo)}" target="_blank" rel="noopener">View the code ${ico(I.out)}</a>` : '<span class="cs-note">Private build, not publicly deployed. Code walkthrough on request.</span>'}
+        ${slug !== 'sofia' ? `<a class="btn line" href="${esc(d.repo)}" target="_blank" rel="noopener">View the code ${ico(I.out)}</a>` : '<span class="cs-note">Code walkthrough on request.</span>'}
       </div>
       <dl class="cs-meta">${d.meta.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${rich(v)}</dd></div>`).join('')}</dl>
     </header>

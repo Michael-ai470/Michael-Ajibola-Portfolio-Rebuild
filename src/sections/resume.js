@@ -1,3 +1,4 @@
+import { dsTitle } from '../chrome.js';
 /* Resume section and contact footer. Layout adapted from the Anderson portfolio. */
 
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
@@ -10,8 +11,7 @@ export function resumeMarkup(r) {
   <section class="resume" id="resume" aria-labelledby="resumeH">
     <div class="wrap rs">
       <div class="rs-intro">
-        <p class="eyebrow">04 — Resume</p>
-        <h2 id="resumeH">Resume</h2>
+        <h2 id="resumeH" class="ds-title">${dsTitle('Resume', '04')}</h2>
         <p>${esc(r.text)}</p>
         <div class="btns">
           ${r.cv ? `<a class="btn dark" href="${esc(r.cv)}" download>Download CV ${arrow}</a>` : ''}
@@ -42,8 +42,7 @@ export function contactMarkup(c) {
       <div class="ct">
         <div class="ct-info">
           <div class="ct-face" id="ctFace" aria-hidden="true"></div>
-          <p class="eyebrow">05 — Contact</p>
-          <h2 id="contactH">${esc(c.contact.title)}</h2>
+          <h2 id="contactH">${dsTitle(c.contact.title, '05')}</h2>
           <p class="ct-text">${esc(c.contact.text)}</p>
           <div class="mailrow">
             <a class="mail" href="mailto:${esc(c.email)}">${esc(c.email).replace('@', '@<wbr>')}</a>

@@ -1,3 +1,4 @@
+import { dsTitle } from '../chrome.js';
 /* Work section: filterable project list, a preview card that follows the cursor,
    and a detail sheet. Adapted from the Anderson portfolio (home.js + core.js). */
 
@@ -16,6 +17,8 @@ const caseOf = (id) => CASES[`../cases/${id}.json`];
 export const CATS = {
   client: ['Client work', 'Client work'],
   product: ['Products', 'Product'],
+  studio: ['Own studios', 'Own studio'],
+  lab: ['Motion lab', 'Motion lab'],
   tool: ['Open source', 'Open source'],
 };
 
@@ -49,8 +52,7 @@ export const workMarkup = `
   <section class="work" id="work" aria-labelledby="workH">
     <div class="wrap">
       <div class="sec-head">
-        <p class="eyebrow">01 — Work</p>
-        <h2 id="workH">Selected work</h2>
+        <h2 id="workH" class="ds-title">${dsTitle('Selected work', '01')}</h2>
         <div class="filters" id="filters" role="group" aria-label="Filter projects"></div>
       </div>
       <ol class="list" id="list"></ol>
@@ -62,30 +64,44 @@ export function initWork(projects, onHover) {
   const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
   const hover = matchMedia('(hover:hover) and (pointer:fine)').matches;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const P = projects.filter((p) => CATS[p.cat]);
+  const P = projects.filter((p) => CATS[p.cat] && (p.link || p.repo));
   const count = (k) => P.filter((p) => p.cat === k).length;
 
   const list = $('#list');
+  // The whole row opens the project (a link stretched over it); "View live" sits above that link,
+  // so it can be its own link without nesting one inside the other.
   list.innerHTML = P.map((p, i) => `
-    <li class="row" data-cat="${p.cat}" style="--c:${p.c};--t:${p.t}">
-      <a href="/work/${esc(p.id)}/" data-id="${esc(p.id)}">
-        <span class="r-num">${String(i + 1).padStart(2, '0')}</span>
-        <span class="r-name">${esc(p.name)}</span>
+    <li class="row${p.link ? ' is-live' : ''}" data-cat="${p.cat}" data-id="${esc(p.id)}" style="--c:${p.c};--t:${p.t}">
+      <a class="r-hit" href="${caseOf(p.id) ? `/work/${esc(p.id)}/` : esc(p.link || p.repo)}" data-id="${esc(p.id)}" aria-label="${esc(p.name)}: open the project"></a>
+      <span class="r-num" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>
+      <span class="r-thumb" aria-hidden="true">${p.thumb ? `<img src="${esc(p.thumb)}" alt="" width="240" height="316" loading="lazy" decoding="async">` : mock(p)}</span>
+      <span class="r-name">${esc(p.name)}</span>
+      <span class="r-text">
+        ${caseOf(p.id) ? '<small class="r-ey">Case study</small>' : ''}
         <span class="r-line">${esc(p.line)}</span>
-        <span class="r-cat">${esc(CATS[p.cat][1])}</span>
-        <span class="r-go">${icon(ICONS.arrow)}</span>
-      </a>
+        ${p.win ? `<span class="r-m"><b>${esc(p.win[0])}</b><span>${esc(p.win[1])}</span></span>` : ''}
+      </span>
+      <span class="r-cat${p.link ? ' live' : ''}">${p.link ? '<i></i>Live' : esc(CATS[p.cat][1])}</span>
+      ${p.link
+        ? `<a class="r-live" href="${esc(p.link)}" target="_blank" rel="noopener">View live ${icon(ICONS.out)}</a>`
+        : `<a class="r-live r-live--code" href="${esc(p.repo)}" target="_blank" rel="noopener">View code ${icon(ICONS.out)}</a>`}
+      <span class="r-go" aria-hidden="true">${icon(ICONS.arrow)}</span>
     </li>`).join('');
 
-  $('#filters').innerHTML = [['all', 'All', P.length], ...Object.entries(CATS).filter(([k]) => count(k)).map(([k, v]) => [k, v[0], count(k)])]
-    .map(([k, l, n]) => `<button type="button" data-f="${k}" aria-pressed="${k === 'all'}">${l}<em>${n}</em></button>`).join('');
+  // "Live" is the opening view: the featured projects. "All" adds everything else from GitHub.
+  const nFeat = P.filter((p) => p.featured).length;
+  $('#filters').innerHTML = [['live', 'Live', nFeat], ['all', 'All', P.length], ...Object.entries(CATS).filter(([k]) => count(k)).map(([k, v]) => [k, v[0], count(k)])]
+    .map(([k, l, n]) => `<button type="button" data-f="${k}" aria-pressed="${k === 'live'}">${l}<em>${n}</em></button>`).join('');
 
+  let vis = P; // what the filter shows, so the quick view steps through the same list
   function setFilter(f) {
     $$('#filters button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.f === f)));
-    let n = 0;
+    let n = 0; vis = [];
     $$('.row').forEach((r) => {
-      const show = f === 'all' || r.dataset.cat === f;
+      const p = P.find((x) => x.id === r.dataset.id);
+      const show = f === 'all' || (f === 'live' ? p.featured : r.dataset.cat === f);
       r.hidden = !show; r.classList.remove('in');
+      if (show) { vis.push(p); r.querySelector('.r-num').textContent = String(vis.length).padStart(2, '0'); }
       if (show && !reduce) { void r.offsetWidth; r.style.setProperty('--n', n++); r.classList.add('in'); }
     });
   }
@@ -102,12 +118,17 @@ export function initWork(projects, onHover) {
     let px = 0, py = 0, mx = 0, my = 0, ps = 0, pt = 0, pr = 0, cur = null;
     list.addEventListener('pointermove', (e) => { mx = e.clientX; my = e.clientY; if (ps < 0.02) { px = mx; py = my; } });
     list.addEventListener('pointerover', (e) => {
-      const a = e.target.closest('a[data-id]'); if (!a || a.dataset.id === cur) return;
-      cur = a.dataset.id; const p = P.find((x) => x.id === cur);
+      const row = e.target.closest('.row');
+      // over the "View live" button the card steps aside, so it never covers what you are about to click
+      if (e.target.closest('.r-live')) { pt = 0; cur = null; return; }
+      if (!row) return; pt = 1;
+      if (row.dataset.id === cur) return;
+      cur = row.dataset.id; const p = P.find((x) => x.id === cur);
       peek.style.setProperty('--t', p.t); peek.style.setProperty('--c', p.c);
       peek.classList.toggle('has-img', !!p.image);
-      peek.innerHTML = `<span class="pk-cat">${esc(CATS[p.cat][1])}</span>${shot(p, true)}<span class="pk-go">Click to open</span>`;
-      pt = 1; onHover?.(true);
+      peek.innerHTML = `<span class="pk-cat">${p.link ? '<i></i>Live · ' : ''}${esc(CATS[p.cat][1])}</span>${shot(p, true)}${p.win
+        ? `<span class="pk-m"><b>${esc(p.win[0])}</b>${esc(p.win[1])}</span>` : '<span class="pk-go">Click to open</span>'}`;
+      onHover?.(true);
     });
     list.addEventListener('pointerleave', () => { cur = null; pt = 0; onHover?.(false); });
     const loop = () => {
@@ -139,12 +160,12 @@ export function initWork(projects, onHover) {
 
   let dlg, cur = 0;
   function render(i, dir = 0) {
-    cur = (i + P.length) % P.length;
-    const p = P[cur], k = caseOf(p.id);
+    cur = (i + vis.length) % vis.length;
+    const p = vis[cur], k = caseOf(p.id);
     dlg.style.setProperty('--c', p.c); dlg.style.setProperty('--t', p.t);
     dlg.querySelector('.qv-body').innerHTML = `
       <div class="qv-media" data-dir="${dir}">
-        <span class="qv-count">${String(cur + 1).padStart(2, '0')} <i>/ ${String(P.length).padStart(2, '0')}</i></span>
+        <span class="qv-count">${String(cur + 1).padStart(2, '0')} <i>/ ${String(vis.length).padStart(2, '0')}</i></span>
         ${media(p)}
       </div>
       <div class="qv-copy">
@@ -156,7 +177,8 @@ export function initWork(projects, onHover) {
         <dl class="qv-meta">${metaOf(p).map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>
         <div class="qv-actions">
           ${k ? `<a class="qv-go" href="/work/${esc(p.id)}/">Read the case study ${icon(ICONS.arrow)}</a>` : ''}
-          ${p.link ? `<a class="qv-alt" href="${esc(p.link)}" target="_blank" rel="noopener">${/github\.com/.test(p.link) ? 'View the code' : 'Live site'} ${icon(ICONS.out)}</a>` : ''}
+          ${p.link ? `<a class="qv-alt qv-alt--live" href="${esc(p.link)}" target="_blank" rel="noopener">View live ${icon(ICONS.out)}</a>`
+            : p.repo ? `<a class="qv-alt" href="${esc(p.repo)}" target="_blank" rel="noopener">View the code ${icon(ICONS.out)}</a>` : ''}
         </div>
       </div>`;
   }
@@ -182,10 +204,10 @@ export function initWork(projects, onHover) {
         if (e.key === 'ArrowLeft') render(cur - 1, -1);
       });
     }
-    render(P.indexOf(p));
+    render(vis.indexOf(p));
     dlg.onclose = () => { if (opener?.focus && document.contains(opener)) opener.focus({ preventScroll: true }); };
     dlg.showModal(); dlg.querySelector('.qv-x').focus();
   }
 
-  setFilter('all');
+  setFilter('live');
 }

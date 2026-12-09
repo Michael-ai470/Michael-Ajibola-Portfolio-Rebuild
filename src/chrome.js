@@ -3,6 +3,13 @@
 import { content as c } from './content.js';
 import { Mini, liveFavicon } from './avatar/mini.js';
 
+// A section title with its number tag. The last word and the tag are kept together.
+export const dsTitle = (text, n) => {
+  const t = String(text).trim(), i = t.lastIndexOf(' ');
+  const head = i < 0 ? '' : esc(t.slice(0, i + 1)), last = esc(i < 0 ? t : t.slice(i + 1));
+  return `${head}<span class="ds-last">${last}<span class="ds-n" aria-hidden="true">${n}</span></span>`;
+};
+
 export const esc = (s) =>
   String(s == null ? '' : s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
 
@@ -30,7 +37,7 @@ export function chromeMarkup() {
       ${c.nav.map((n, i) => `<li style="--i:${i}"><a href="${esc(n.href)}"><span class="drawer__num">0${i + 1}</span>${esc(n.label)}</a></li>`).join('')}
     </ul>
     <div class="drawer__foot">
-      <a class="drawer__mail" href="${esc(c.cta.href)}">${esc(c.cta.label)} ${arrowIcon}</a>
+      <a class="drawer__mail" href="mailto:${esc(c.email)}">${esc(c.email)} ${arrowIcon}</a>
       <ul class="drawer__socials">${c.socials.map((s) => `<li><a href="${esc(s.href)}" target="_blank" rel="noopener">${esc(s.label)}</a></li>`).join('')}</ul>
     </div>
   </nav>`;

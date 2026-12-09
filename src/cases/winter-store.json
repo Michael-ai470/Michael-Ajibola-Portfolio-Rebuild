@@ -1,0 +1,130 @@
+{
+ "slug": "winter-store",
+ "name": "Slazor Winter Store",
+ "repo": "https://github.com/Michael-ai470/SLAZOR-Winter-Store-Website",
+ "linkCommits": true,
+ "live": "https://slazor-winter-store.vercel.app",
+ "headline": "A clothes rail you browse with your cursor",
+ "eyebrow": "Client · 3D storefront hero · Case study",
+ "intro": "For Slazor's winter wear line I built a storefront hero that feels like walking into the shop: twelve garments on a metal rail, in a room with a wooden floor and the brand's name painted on the wall. Every object in the scene is generated in code with Three.js. There are no 3D model files.",
+ "meta": [
+  ["Role", "Concept, 3D scene, interaction and front end"],
+  ["Timeline", "24 November 2026, built in a day (3 commits)"],
+  ["Stack", "Three.js served from the site itself, WebGL, plain JavaScript modules, CSS, SVG, Anton and Manrope, Vercel"],
+  ["Scope", "Storefront hero: the room, the rail, 12 garments, the intro animation, hover and scroll interactions"]
+ ],
+ "stats": [
+  ["12", "garments modelled in code, in three cuts: puffer, knit and coat"],
+  ["0", "3D model files: every shape is built when the page loads"],
+  ["1 line", "to add a product: name, price, cut and colour"],
+  ["3", "commits, all on 24 November 2026"]
+ ],
+ "band": [
+  { "src": "/work/winter-store/rail-desktop.webp", "device": "desktop" },
+  { "src": "/work/winter-store/rail-tablet.webp", "device": "tablet" },
+  { "src": "/work/winter-store/rail-mobile.webp", "device": "mobile" }
+ ],
+ "sections": [
+  {
+   "label": "The brief",
+   "title": "A winter range you want to touch",
+   "body": [
+    "Winter clothes sell on texture: the puff of a down jacket, the rib of a knit, the weight of a wool coat. A grid of flat product photos loses most of that. The goal was a first screen that feels like a shop: clothes on a rail, light on the fabric, shadows on the wall.",
+    "The hero had to stay a website, though. It loads like a page, works with a mouse or a finger, and tells you the name and price of anything you point at."
+   ],
+   "bullets": [],
+   "figure": null,
+   "visual": null,
+   "code": null
+  },
+  {
+   "label": "Decision",
+   "title": "Model the clothes in code, not in a 3D app",
+   "body": [
+    "Each garment is built from a short description: a cut (puffer, knit or coat), a colour and a few options such as a hood, a turtle neck, a belt or a longer hem. Puffers are stacks of rounded baffles, coats are tapered panels with lapels and buttons, and knits use a rib texture drawn once on a canvas and shared by every knit on the rail.",
+    "Because nothing is a model file, the scene is light to download and easy to change. Adding a coat to the collection is one line of data, with no 3D software involved."
+   ],
+   "bullets": [],
+   "figure": null,
+   "visual": null,
+   "code": {
+    "file": "js/main.js",
+    "snippet": "const PRODUCTS = [\n  { name: 'Summit Puffer',      price: '$240', type: 'puffer', color: '#ff6a3d', options: { hood: true } },\n  { name: 'Fjord Rib Knit',     price: '$120', type: 'knit',   color: '#f1e6d2' },\n  { name: 'Harbour Wool Coat',  price: '$310', type: 'coat',   color: '#2b3a55', options: { length: 1.55 } },\n  { name: 'Camel Belted Coat',  price: '$340', type: 'coat',   color: '#c49a6c', options: { belt: true, length: 1.45 } },\n  // ...eight more\n];"
+   }
+  },
+  {
+   "label": "Interaction",
+   "title": "Point at a coat and it turns to face you",
+   "body": [
+    "The cursor is traced into the scene. The garment under it turns from its side-on resting angle to face you and lifts slightly, and a small label shows its name and price. Turning a garment nudges its neighbours, so the rail swings a little the way a real one does.",
+    "Every garment also moves on its own, with a slight sway from a breeze and a spring that settles after a nudge. With reduced motion switched on, the sway and the swing stop and the scroll follows without easing."
+   ],
+   "bullets": [],
+   "figure": {
+    "src": "/work/winter-store/hover-desktop.webp",
+    "device": "desktop",
+    "caption": "Hovering the Harbour Wool Coat: it turns to face the viewer and the label shows name and price."
+   },
+   "visual": null,
+   "code": null
+  },
+  {
+   "label": "Motion",
+   "title": "Scroll walks you down the rail",
+   "body": [
+    "Scrolling moves the camera in along the rail and the pointer pans it from side to side, both eased so the room never jumps. The starting distance is worked out from the length of the rail and the shape of the screen, so the whole rail fits on a wide monitor. On a phone the camera stops at a set distance, so the garments stay big enough to read."
+   ],
+   "bullets": [],
+   "figure": {
+    "src": "/work/winter-store/zoom-desktop.webp",
+    "device": "desktop",
+    "caption": "Further down the page the camera has moved in close, and the knit texture and coat details are easy to see."
+   },
+   "visual": null,
+   "code": null
+  },
+  {
+   "label": "Brand",
+   "title": "The name arrives first",
+   "body": [
+    "On load, SLAZOR is written letter by letter as hollow outlines in front of the scene. The word then flies onto the wall, the paint fills in underneath and the outline fades away. The intro is skipped for visitors who arrive part-way down the page, and for anyone with reduced motion switched on.",
+    "The wall lettering is a texture painted in the browser. It waits at most a second and a half for Anton, paints with a fallback font if Anton is not there yet, and repaints once it arrives, so the wall is never blank."
+   ],
+   "bullets": [],
+   "figure": {
+    "src": "/work/winter-store/intro-desktop.webp",
+    "device": "desktop",
+    "caption": "Mid-intro: the hollow SLAZOR outline being written, before it settles onto the wall."
+   },
+   "visual": null,
+   "code": null
+  }
+ ],
+ "gallery": [],
+ "challenges": [
+  {
+   "problem": "Longer coats came away from their hangers.",
+   "cause": "Scaling a garment from its centre also moves its shoulders, so a longer coat dropped below the hanger.",
+   "fix": "Each garment is stretched from a group anchored at the shoulder line, so the hem gets longer and the shoulders stay on the hanger.",
+   "evidence": "js/main.js: the stretch group is placed at the shoulder line before scaling"
+  },
+  {
+   "problem": "The wall could show the wrong font, or nothing, for a moment.",
+   "cause": "The lettering is drawn onto a canvas texture, and the web font arrives after the first frame.",
+   "fix": "The texture waits up to 1.5 seconds for Anton, paints with a fallback font if it has not arrived, and paints again once it loads.",
+   "evidence": "paintWordmark(): a race between document.fonts.load and a 1.5 s timer, then a repaint"
+  },
+  {
+   "problem": "The scene had to wait for a third-party server before it could start.",
+   "cause": "The first version loaded Three.js and its add-ons from a public CDN.",
+   "fix": "Three.js, the room lighting and the rounded-box geometry are now served from the site itself, so everything comes from one place. Commit 996e23b.",
+   "evidence": "vendor/three and the import map in index.html"
+  }
+ ],
+ "reflection": {
+  "held_up": "Keeping every product as one line of data. The scene, the hover labels and the rail length all come from that list.",
+  "hard": "Making clothes built from boxes and tubes look soft. The baffles, the knit texture, the soft shadows and the slight lean of each garment do most of that work.",
+  "next": "Click a garment to open it in a product sheet with sizes and an add-to-bag button, so the hero becomes the start of the shop."
+ },
+ "visuals": {}
+}

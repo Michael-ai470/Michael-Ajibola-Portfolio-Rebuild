@@ -1,5 +1,5 @@
 /* Results: checkable numbers, each linked to its proof, and a marquee of who the work was for. */
-import { esc } from '../chrome.js';
+import { esc, dsTitle } from '../chrome.js';
 
 const arrow = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 
@@ -9,8 +9,7 @@ export function resultsMarkup(r) {
   <section class="results" id="results" aria-labelledby="resultsH">
     <div class="wrap">
       <div class="results__head">
-        <p class="eyebrow">02 — Results</p>
-        <h2 id="resultsH">${esc(r.title)}</h2>
+        <h2 id="resultsH" class="ds-title">${dsTitle(r.title, '02')}</h2>
         <p>${esc(r.intro)}</p>
       </div>
       <dl class="results__grid">
