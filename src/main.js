@@ -33,10 +33,6 @@ const avatars = c.clientAvatars
 const services = c.services.map((s) => `<li>${esc(s)}</li>`).join('');
 
 document.querySelector('#app').innerHTML = `
-  <div class="loader" aria-hidden="true">
-    <p class="loader__name"><span class="loader__word"></span><span class="loader__caret"></span></p>
-    <span class="loader__line"><i></i></span>
-  </div>
   ${chromeMarkup()}
 
   <main>
@@ -130,11 +126,9 @@ buddy.addEventListener('click', () => {
 });
 
 // ── Loader ──────────────────────────────────────────────────
-// White screen, Michael's name typed letter by letter in the site's heading font, a thin line
-// that fills as the page gets ready, then the screen wipes up to reveal the hero.
-const loader = document.querySelector('.loader');
-const word = loader.querySelector('.loader__word');
-const line = loader.querySelector('.loader__line');
+// The loader lives in index.html: it appears and types the name while this script downloads.
+// Here we wait for the typing to finish and for the page's own fonts, complete the line, then wipe it up.
+const loader = document.getElementById('loader');
 
 function finishLoading() {
   document.documentElement.classList.add('is-loaded');
@@ -143,29 +137,15 @@ function finishLoading() {
   setTimeout(() => loader.remove(), 1500); // fallback if transitionend never fires
 }
 
-if (reducedMotion || sessionStorage.getItem('seenLoader')) {
-  loader.remove();
-  document.documentElement.classList.add('is-loaded', 'no-intro');
-} else {
-  sessionStorage.setItem('seenLoader', '1');
-  const text = `${c.firstName} ${c.lastName}`;
-  const typeFor = 1100; // the whole name takes about a second to type
-  // ask for the heading font by name: fonts.ready alone can resolve before Syne is even requested
-  const fontsReady = document.fonts ? document.fonts.load(`700 52px Syne`, text).then(() => document.fonts.ready) : Promise.resolve();
-  let fontsDone = false;
-  fontsReady.then(() => { fontsDone = true; }, () => { fontsDone = true; });
-  // typing starts once Syne is in (or after 1.5 s at most), so the name never shows in a fallback font
-  Promise.race([fontsReady.catch(() => {}), new Promise((r) => setTimeout(r, 1500))]).then(() => {
-    loader.classList.add('is-typing');
-    const start = performance.now();
-    const tick = (now) => {
-      const p = Math.min((now - start) / typeFor, 1);
-      word.textContent = text.slice(0, Math.ceil(p * text.length));
-      // the line follows the typing and only completes once the fonts are ready
-      line.style.setProperty('--p', (fontsDone ? p : Math.min(p, 0.9)).toFixed(3));
-      if (p < 1 || !fontsDone) requestAnimationFrame(tick);
-      else setTimeout(finishLoading, 420); // a beat to read the full name
-    };
-    requestAnimationFrame(tick);
+if (loader) {
+  // the page's Syne (used by the hero) is asked for by name; fonts.ready alone can resolve too early
+  const fontsReady = document.fonts
+    ? Promise.race([document.fonts.load('700 52px Syne').then(() => document.fonts.ready), new Promise((r) => setTimeout(r, 2500))])
+    : Promise.resolve();
+  const typed = new Promise((r) => (window.__loaderTyped ? r() : addEventListener('loader:typed', r, { once: true })));
+  Promise.all([typed, fontsReady.catch(() => {})]).then(() => {
+    loader.querySelector('.loader__line').style.setProperty('--p', '1');
+    setTimeout(finishLoading, 420); // a beat to read the full name
   });
 }
+// (when the loader was skipped, index.html has already marked the page as loaded)

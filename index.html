@@ -21,8 +21,56 @@
     <meta name="twitter:description" content="Michael Ajibola is a web developer in Lagos. Premium websites, motion and 3D interfaces, and AI tools for brands, studios and founders. Selected work, case studies and contact." />
     <meta name="twitter:image" content="https://michaelajibola.vercel.app/og/home.jpg" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!-- The loader is part of the page itself, so it shows and starts typing straight away,
+         while the rest of the site downloads. Its font is fetched first, in parallel. -->
+    <link rel="preload" href="/fonts/syne-700-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <style>
+      @font-face { font-family: 'Syne Loader'; font-style: normal; font-weight: 700; font-display: block; src: url(/fonts/syne-700-latin.woff2) format('woff2'); }
+      html.has-loader:not(.is-loaded) body { overflow: hidden; }
+      .loader {
+        position: fixed; inset: 0; z-index: 100;
+        display: grid; place-content: center; justify-items: center; gap: 22px; padding-bottom: 28px;
+        background: #fff; color: #0b0b0d;
+        clip-path: inset(0 0 0 0); transition: clip-path 0.62s cubic-bezier(0.76, 0, 0.24, 1);
+      }
+      html.is-loaded .loader { clip-path: inset(0 0 100% 0); }
+      .loader__name { margin: 0; display: flex; align-items: center; min-height: 1.1em; font: 700 clamp(30px, 4.4vw, 52px) / 1 'Syne Loader', 'Syne', 'Arial Black', sans-serif; letter-spacing: -0.045em; white-space: nowrap; }
+      .loader__caret { width: 2px; height: 0.86em; margin-left: 4px; background: #0b0b0d; opacity: 0; animation: ldblink 0.8s steps(1) infinite; }
+      .loader.is-typing .loader__caret { opacity: 1; }
+      .loader__line { width: 180px; height: 3px; border-radius: 3px; overflow: hidden; background: rgba(11, 11, 13, 0.1); }
+      .loader__line i { display: block; height: 100%; background: #0b0b0d; border-radius: inherit; transform-origin: 0 50%; transform: scaleX(var(--p, 0)); transition: transform 0.2s ease; }
+      @keyframes ldblink { 50% { opacity: 0; } }
+    </style>
   </head>
   <body>
+    <div class="loader" id="loader" aria-hidden="true">
+      <p class="loader__name"><span class="loader__word"></span><span class="loader__caret"></span></p>
+      <span class="loader__line"><i></i></span>
+    </div>
+    <script>
+      // Types the name as soon as its font is in (at most 0.9 s), once per visit; skipped with reduced motion.
+      // The main script waits for "loader:typed", then wipes the loader away. The name matches content.js.
+      (function () {
+        var html = document.documentElement, l = document.getElementById('loader');
+        var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, seen = false;
+        try { seen = sessionStorage.getItem('seenLoader'); sessionStorage.setItem('seenLoader', '1'); } catch (e) {}
+        if (reduce || seen) { l.remove(); html.classList.add('is-loaded', 'no-intro'); return; }
+        html.classList.add('has-loader');
+        var text = 'Michael Ajibola', word = l.querySelector('.loader__word'), bar = l.querySelector('.loader__line');
+        var font = document.fonts && document.fonts.load ? document.fonts.load('700 52px "Syne Loader"', text) : Promise.resolve();
+        Promise.race([font, new Promise(function (r) { setTimeout(r, 900); })]).then(function () {
+          l.classList.add('is-typing');
+          var t0 = performance.now(), D = 1100;
+          (function tick(now) {
+            var p = Math.min((now - t0) / D, 1);
+            word.textContent = text.slice(0, Math.ceil(p * text.length));
+            bar.style.setProperty('--p', (p * 0.9).toFixed(3));
+            if (p < 1) requestAnimationFrame(tick);
+            else { window.__loaderTyped = true; dispatchEvent(new Event('loader:typed')); }
+          })(t0);
+        });
+      })();
+    </script>
     <div id="app"></div>
     <script type="module" src="/src/main.js"></script>
   </body>
