@@ -36,3 +36,9 @@
   .marquee__track > :nth-child(n + 14) { display: none; }
   .marquee { mask-image: none; }
 }
+
+/* the way to the contact form, right after the proof */
+.results__cta { margin: clamp(28px, 3.6vw, 44px) 0 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 14px; font: var(--d-w) clamp(20px, 2.1vw, 28px) / 1.25 var(--display); letter-spacing: -0.03em; }
+.results__cta a { display: inline-flex; align-items: center; gap: 8px; padding-bottom: 3px; border-bottom: 2px solid currentColor; transition: gap 0.3s var(--ease), opacity 0.2s; }
+.results__cta a:hover { gap: 14px; }
+.results__cta .ico { width: 20px; height: 20px; }

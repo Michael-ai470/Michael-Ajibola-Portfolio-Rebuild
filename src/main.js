@@ -35,13 +35,13 @@ initContactForm(c.email, c.contact.formspree);
 // "Get in touch" takes you to the contact section and puts the cursor in the form,
 // instead of opening a mail app. It jumps rather than glides: a smooth scroll would
 // play the whole Playground story on the way down.
-document.querySelector('.hero .cta')?.addEventListener('click', (e) => {
+document.querySelectorAll('.hero .cta, [data-jump="contact"]').forEach((el) => el.addEventListener('click', (e) => {
   const ct = document.querySelector('#contact'); if (!ct) return;
   e.preventDefault();
   ct.scrollIntoView({ block: 'start' });
   history.replaceState(null, '', '#contact');
   if (matchMedia('(hover: hover) and (pointer: fine)').matches) document.querySelector('#f-name')?.focus({ preventScroll: true });
-});
+}));
 initResults();
 initStory();
 

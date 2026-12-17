@@ -246,7 +246,7 @@ button { font: inherit; color: inherit; }
   text-align: center;
   transition: opacity 0.3s;
 }
-.hero__intro { margin: 0; font-size: clamp(16px, 1.2vw, 18px); line-height: 1.55; color: var(--muted); }
+.hero__intro { margin: 0; font-size: clamp(16px, 1.2vw, 18px); line-height: 1.55; color: var(--muted); text-wrap: balance; }
 
 .cta {
   display: inline-flex; align-items: center; gap: 14px;

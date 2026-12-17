@@ -46,7 +46,7 @@ const STORIES = [
       { h: 'Mide Shotzx<em>.</em>', xl: 1, say: 'A photography and film studio in Akure. Client work, live since 2025.', pose: 'intro', lap: ['home', 0, 0], ph: ['m', 0, 0] },
       { h: 'Every photo, sharp.', say: 'Fifty-six portraits, each sent at the size your screen needs. Never stretched, never blurry.', pose: 'lap', lap: ['home', 0, 3], ph: ['m', 0, 0], chip: ['Photos in the portfolio', 0, 56] },
       { h: 'Built for thumbs.', say: 'On a phone it is one photo per frame, and every menu sits within reach.', pose: 'phone', lap: ['home', 3, 3], ph: ['m', 0, 2] },
-      { h: '2025 <em>→</em> 2026', say: 'Same studio, new design system: the CSS went from 2,112 lines to 1,149.', pose: 'duo', lap: ['wipe'], ph: ['m', 2, 2], chip: ['Lines of CSS', 2112, 1149] },
+      { h: '2025 <em>→</em> 2026', say: 'Same studio, new design system: almost half the CSS, 2,112 lines down to 1,149, so it is quicker to load and to change.', pose: 'duo', lap: ['wipe'], ph: ['m', 2, 2], chip: ['Lines of CSS', 2112, 1149] },
     ],
   },
   {

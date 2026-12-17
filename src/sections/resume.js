@@ -44,6 +44,12 @@ export function contactMarkup(c) {
           <div class="ct-face" id="ctFace" aria-hidden="true"></div>
           <h2 id="contactH">${dsTitle(c.contact.title, '05')}</h2>
           <p class="ct-text">${esc(c.contact.text)}</p>
+          ${c.contact.availability ? `<ul class="ct-avail" aria-label="Availability">
+            <li><i aria-hidden="true"></i>${esc(c.contact.availability.booking)}</li>
+            <li>${esc(c.contact.availability.turnaround)}</li>
+            ${c.contact.availability.guarantee ? `<li>${esc(c.contact.availability.guarantee)}</li>` : ''}
+            <li>${esc(c.contact.availability.reply)}</li>
+          </ul>` : ''}
           <div class="mailrow">
             <a class="mail" href="mailto:${esc(c.email)}">${esc(c.email).replace('@', '@<wbr>')}</a>
             <button type="button" class="copy" id="copyMail" aria-label="Copy email">${copyIco}</button>
@@ -61,6 +67,10 @@ export function contactMarkup(c) {
               <legend class="legend">What's it about?</legend>
               ${['Freelance project', 'Full-time role', 'Collaboration', 'Just saying hi'].map((t, i) => `<label><input type="radio" name="topic" value="${t}"${i ? '' : ' checked'}><span>${t}</span></label>`).join('')}
             </fieldset>
+            ${c.contact.timelines ? `<div class="two qualify" id="qualify">
+              <div class="field"><label for="f-when">Timeline <small>optional</small></label><select id="f-when" name="timeline"><option value="">Choose one</option>${c.contact.timelines.map((t) => `<option>${esc(t)}</option>`).join('')}</select></div>
+              <div class="field"><label for="f-budget">Budget <small>optional</small></label><select id="f-budget" name="budget"><option value="">Choose one</option>${c.contact.budgets.map((t) => `<option>${esc(t)}</option>`).join('')}</select></div>
+            </div>` : ''}
             <div class="field"><label for="f-msg">Message</label><textarea id="f-msg" name="message" maxlength="5000" placeholder="A few lines about the project or role" required></textarea><span class="err" data-err="message"></span></div>
             <div class="hp" aria-hidden="true"><label for="f-web">Leave this empty</label><input id="f-web" name="_gotcha" tabindex="-1" autocomplete="off"></div>
             <button type="submit" class="send" id="send">Send message ${sendIco}</button>
@@ -96,8 +106,14 @@ export function initContactForm(email, endpoint) {
     return ok;
   };
   form.addEventListener('input', (e) => { if (e.target.getAttribute('aria-invalid') === 'true') validate(); });
+  // Timeline and budget only matter for a project, so they appear when "Freelance project" is chosen
+  const qualify = form.querySelector('#qualify');
+  const syncQualify = () => { if (!qualify) return; const on = form.elements.topic.value === 'Freelance project'; qualify.hidden = !on; qualify.querySelectorAll('select').forEach((x) => (x.disabled = !on)); };
+  form.addEventListener('change', (e) => { if (e.target.name === 'topic') syncQualify(); });
+  syncQualify();
   const send = form.querySelector('#send'), sendLabel = send.innerHTML;
-  const mailto = () => `mailto:${email}?subject=${encodeURIComponent(`${form.elements.topic.value}: from ${v('name')}`)}&body=${encodeURIComponent(`${v('message')}\n\n${v('name')}\n${v('email')}`)}`;
+  const extra = () => (qualify && !qualify.hidden ? `\n\nTimeline: ${form.elements.timeline.value || 'Not given'}\nBudget: ${form.elements.budget.value || 'Not given'}` : '');
+  const mailto = () => `mailto:${email}?subject=${encodeURIComponent(`${form.elements.topic.value}: from ${v('name')}`)}&body=${encodeURIComponent(`${v('message')}${extra()}\n\n${v('name')}\n${v('email')}`)}`;
   const bad = (html) => { msg.className = 'form-msg bad'; msg.innerHTML = html; };
 
   form.addEventListener('submit', async (e) => {
@@ -114,6 +130,7 @@ export function initContactForm(email, endpoint) {
         headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name: v('name'), email: v('email'), topic: form.elements.topic.value, message: v('message'),
+          ...(qualify && !qualify.hidden ? { timeline: form.elements.timeline.value || 'Not given', budget: form.elements.budget.value || 'Not given' } : {}),
           _subject: `${form.elements.topic.value}: from ${v('name')}`, _replyto: v('email'), _gotcha: v('_gotcha'),
         }),
       });

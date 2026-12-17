@@ -11,7 +11,10 @@ export const content = {
   location: 'Based in Lagos, Nigeria',
 
   // One or two sentences under the name.
-  intro: 'I design and build premium websites, motion-rich interfaces and AI tools for brands, studios and founders.',
+  // Welcome first, then the offer: who it is for, how fast, and the guarantee (30 days, money back if
+  // anything breaks; spelled out in the contact availability badges). Keeps "Get In Touch" on the first screen.
+  // \u2060 (word joiner) around the dash stops "1–3" breaking across two lines.
+  intro: 'I design and build premium websites and AI tools for brands and founders. Live in 1\u2060–\u20603\u00a0weeks, with a 30-day money-back guarantee.',
 
   // Shown on the right on desktop, under the name on mobile.
   services: ['Web Development', 'Motion & Interaction', 'AI Automation'],
@@ -255,11 +258,13 @@ export const content = {
     title: 'Numbers you can check',
     intro: 'Every figure here comes from the work itself: the commits, the files and the live sites. Each one links to the case study that shows how.',
     stats: [
-      { value: '30+', label: 'websites and products shipped for clients and my own studios', href: '/#work' },
-      { value: '9 days', label: 'to rebuild El-Global Business: 31 pages across seven divisions', href: '/work/el-global/' },
-      { value: '78%', label: 'lighter hero video on El-Global, still 1080p (15.9 MB to 3.5 MB)', href: '/work/el-global/' },
-      { value: '53', label: 'open-source motion recipes, now reused across client sites', href: '/work/motion-kit/' },
+      { value: '30+', label: 'websites and products shipped for clients and my own studios, from first brief to launch', href: '/#work' },
+      { value: '9 days', label: 'to rebuild El-Global Business: 31 pages across seven divisions, live in under two weeks', href: '/work/el-global/' },
+      { value: '78%', label: 'lighter hero video on El-Global (15.9 MB to 3.5 MB), so the first screen loads faster on phones, still in full HD', href: '/work/el-global/' },
+      { value: '53', label: 'open-source motion recipes, so new client sites get polished motion without starting from zero', href: '/work/motion-kit/' },
     ],
+    // a way to the contact form right after the proof
+    cta: { text: 'A slow site, or a launch that has to land?', link: 'Let’s talk' },
     builtFor: ['Slazor', 'Mide Shotzx', 'El-Global Business', 'Sofia', 'Relevance Touch', 'AmmberDev', 'Ajy_KingOfficial'],
   },
 
@@ -267,6 +272,11 @@ export const content = {
   contact: {
     title: "Let's build something good.",
     text: 'Have a role, a project or an idea? Send a note and I will get back to you.',
+    // Shown above the form (booking window and turnaround confirmed by Michael, December 2026).
+    availability: { booking: 'Booking projects for Q1 2027', turnaround: 'Most builds take 1 to 3 weeks', guarantee: '30-day money-back guarantee if anything breaks', reply: 'Replies within a day' },
+    // Shown when a visitor picks "Freelance project". Both optional; ranges confirmed by Michael.
+    timelines: ['As soon as possible', 'Within a month', 'In 1 to 3 months', 'Just exploring'],
+    budgets: ['Under $1,000', '$1,000 to $3,000', '$3,000 to $8,000', '$8,000 or more', 'Not sure yet'],
     // messages from the form are delivered by Formspree to Michael's inbox
     formspree: 'https://formspree.io/f/xwlbvqep',
   },

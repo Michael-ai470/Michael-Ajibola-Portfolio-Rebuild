@@ -426,3 +426,28 @@ h2 { margin: 0; font: var(--d-w) clamp(36px, 4.6vw, 64px) / 1 var(--display); le
 .sent__tick svg { width: 26px; height: 26px; fill: none; stroke: #0b0b0d; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .sent h3 { margin: 4px 0 0; font: var(--d-w) clamp(22px, 2.4vw, 30px) / 1.1 var(--display); letter-spacing: -0.03em; }
 .sent p { margin: 0; max-width: 34ch; color: #b9b9c2; line-height: 1.6; }
+
+/* availability, under the contact text */
+.ct-avail { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 18px 0 0; padding: 0; list-style: none; }
+.ct-avail li { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 99px; background: #1a1a1e; box-shadow: inset 0 0 0 1px #2a2a2f; font: 500 13px var(--body); color: #d6d6dc; }
+.ct-avail i { width: 7px; height: 7px; border-radius: 50%; background: #39d27a; box-shadow: 0 0 0 0 rgba(57, 210, 122, 0.5); animation: livePulse 2.2s ease-out infinite; --pc: #39d27a; }
+
+/* timeline and budget: optional, shown for freelance projects */
+.qualify[hidden] { display: none; }
+.field label small { margin-left: 4px; font-weight: 500; color: #76767f; }
+.field select {
+  width: 100%; padding: 12px 38px 12px 14px; border: 1.5px solid #34343a; border-radius: 14px; background: #111113; color: #fff; font: 15px var(--body);
+  appearance: none; cursor: pointer; transition: border-color 0.2s;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a0a0a8' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center; background-size: 18px;
+}
+.field select:focus { outline: none; border-color: #f4d58d; }
+.field select:invalid, .field select option[value=''] { color: #76767f; }
+@media (min-width: 861px) and (min-height: 620px) {
+  .ct-avail { margin-top: clamp(10px, 1.8vh, 18px); }
+  .ct-avail li { height: clamp(28px, 3.6vh, 32px); font-size: clamp(12px, 1.6vh, 13px); }
+  .field select { padding-block: clamp(9px, 1.25vh, 12px); }
+  /* with timeline and budget showing, the message box gives up a little height on short screens */
+  .field textarea { min-height: clamp(60px, 10.5vh, 140px); }
+  .form { gap: clamp(8px, 1.4vh, 16px); }
+}

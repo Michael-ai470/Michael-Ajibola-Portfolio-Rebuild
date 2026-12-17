@@ -19,6 +19,7 @@ export function resultsMarkup(r) {
             <dd>${esc(s.label)}${s.href ? `<a href="${esc(s.href)}">See how ${arrow}</a>` : ''}</dd>
           </div>`).join('')}
       </dl>
+      ${r.cta ? `<p class="results__cta">${esc(r.cta.text)} <a href="/#contact" data-jump="contact">${esc(r.cta.link)} ${arrow}</a></p>` : ''}
     </div>
     <div class="results__band" aria-label="Brands I have built for: ${esc(r.builtFor.join(', '))}">
       <p class="results__k" aria-hidden="true">Built for</p>
