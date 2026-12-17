@@ -49,14 +49,40 @@ const shot = (p, eager = false) => (p.image
   ? `<figure class="browser"><span class="browser__bar" aria-hidden="true"><i></i><i></i><i></i></span><img class="shot" src="${esc(p.image)}" alt="${esc(p.name)} home page" width="1280" height="731" loading="${eager ? 'eager' : 'lazy'}" decoding="async"></figure>`
   : mock(p));
 
+// One row. The whole row opens the project (a link stretched over it); "View live" sits above that
+// link, so it can be its own link without nesting one inside the other.
+export const rowHTML = (p, i) => `
+  <li class="row${p.link ? ' is-live' : ''}" data-cat="${p.cat}" data-id="${esc(p.id)}" style="--c:${p.c};--t:${p.t};--n:${i}">
+    <a class="r-hit" href="${caseOf(p.id) ? `/work/${esc(p.id)}/` : esc(p.link || p.repo)}" data-id="${esc(p.id)}" aria-label="${esc(p.name)}: open the project"></a>
+    <span class="r-num" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>
+    <span class="r-thumb" aria-hidden="true">${p.thumb ? `<img src="${esc(p.thumb)}" alt="" width="240" height="316" loading="lazy" decoding="async">` : mock(p)}</span>
+    <span class="r-name">${esc(p.name)}</span>
+    <span class="r-text">
+      ${caseOf(p.id) ? '<small class="r-ey">Case study</small>' : ''}
+      <span class="r-line">${esc(p.line)}</span>
+      ${p.win ? `<span class="r-m"><b>${esc(p.win[0])}</b><span>${esc(p.win[1])}</span></span>` : ''}
+    </span>
+    <span class="r-cat${p.link ? ' live' : ''}">${p.link ? '<i></i>Live' : esc(CATS[p.cat][1])}</span>
+    ${p.link
+      ? `<a class="r-live" href="${esc(p.link)}" target="_blank" rel="noopener">View live ${icon(ICONS.out)}</a>`
+      : `<a class="r-live r-live--code" href="${esc(p.repo)}" target="_blank" rel="noopener">View code ${icon(ICONS.out)}</a>`}
+    <span class="r-go" aria-hidden="true">${icon(ICONS.arrow)}</span>
+  </li>`;
+
+
+// the filter buttons; "Live" is pressed in the opening view
+const filtersHTML = (on = 'live') => GROUPS.map((f) => `<button type="button" data-f="${f.k}" aria-pressed="${f.k === on}">${f.label}<em>${f.items.length}</em></button>`).join('');
+
+// The section arrives with its filters and the opening (Live) rows already in place, so the
+// projects are in the page itself, for search engines and link previews, before any script runs.
 export const workMarkup = `
   <section class="work" id="work" aria-labelledby="workH">
     <div class="wrap">
       <div class="sec-head">
         <h2 id="workH" class="ds-title">${dsTitle('Selected work', '01')}</h2>
-        <div class="filters" id="filters" role="group" aria-label="Filter projects"></div>
+        <div class="filters" id="filters" role="group" aria-label="Filter projects">${filtersHTML()}</div>
       </div>
-      <ol class="list" id="list"></ol>
+      <ol class="list" id="list">${GROUPS[0].items.map(rowHTML).join('')}</ol>
     </div>
     <div class="peek" id="peek" aria-hidden="true"></div>
   </section>`;
@@ -70,30 +96,10 @@ export function initWork(projects, onHover) {
   const list = $('#list');
   const byId = (id) => P.find((x) => x.id === id);
 
-  // One row. The whole row opens the project (a link stretched over it); "View live" sits above that
-  // link, so it can be its own link without nesting one inside the other.
-  const rowHTML = (p, i) => `
-    <li class="row${p.link ? ' is-live' : ''}" data-cat="${p.cat}" data-id="${esc(p.id)}" style="--c:${p.c};--t:${p.t};--n:${i}">
-      <a class="r-hit" href="${caseOf(p.id) ? `/work/${esc(p.id)}/` : esc(p.link || p.repo)}" data-id="${esc(p.id)}" aria-label="${esc(p.name)}: open the project"></a>
-      <span class="r-num" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>
-      <span class="r-thumb" aria-hidden="true">${p.thumb ? `<img src="${esc(p.thumb)}" alt="" width="240" height="316" loading="lazy" decoding="async">` : mock(p)}</span>
-      <span class="r-name">${esc(p.name)}</span>
-      <span class="r-text">
-        ${caseOf(p.id) ? '<small class="r-ey">Case study</small>' : ''}
-        <span class="r-line">${esc(p.line)}</span>
-        ${p.win ? `<span class="r-m"><b>${esc(p.win[0])}</b><span>${esc(p.win[1])}</span></span>` : ''}
-      </span>
-      <span class="r-cat${p.link ? ' live' : ''}">${p.link ? '<i></i>Live' : esc(CATS[p.cat][1])}</span>
-      ${p.link
-        ? `<a class="r-live" href="${esc(p.link)}" target="_blank" rel="noopener">View live ${icon(ICONS.out)}</a>`
-        : `<a class="r-live r-live--code" href="${esc(p.repo)}" target="_blank" rel="noopener">View code ${icon(ICONS.out)}</a>`}
-      <span class="r-go" aria-hidden="true">${icon(ICONS.arrow)}</span>
-    </li>`;
-
   // Filters come from work-groups.js (shared with the Work menu). "Live" (the opening view) is the six
   // featured live projects; "All" is everything, including the extra GitHub projects, which appear nowhere else.
   const FILTERS = GROUPS;
-  $('#filters').innerHTML = FILTERS.map((f) => `<button type="button" data-f="${f.k}" aria-pressed="false">${f.label}<em>${f.items.length}</em></button>`).join('');
+  $('#filters').innerHTML = filtersHTML();
 
   // The list only ever holds the rows of the current filter, so what you see, what you hover
   // and what the quick view steps through are always the same projects.

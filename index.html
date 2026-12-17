@@ -22,11 +22,12 @@
     <meta name="twitter:image" content="https://michaelajibola.vercel.app/og/home.jpg" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <!-- The loader is part of the page itself, so it shows and starts typing straight away,
-         while the rest of the site downloads. Its font is fetched first, in parallel. -->
-    <link rel="preload" href="/fonts/syne-700-latin.woff2" as="font" type="font/woff2" crossorigin />
+         while the rest of the site downloads. Its font (Syne) is preloaded with the others, see vite.config.js. -->
     <style>
-      @font-face { font-family: 'Syne Loader'; font-style: normal; font-weight: 700; font-display: block; src: url(/fonts/syne-700-latin.woff2) format('woff2'); }
       html.has-loader:not(.is-loaded) body { overflow: hidden; }
+      /* repeat visits skip the loader: the page stays hidden for the moment it takes the scripts to
+         draw it (avatar included), so a half-built page is never shown. Readers of the HTML still see it all. */
+      html.booting #app { visibility: hidden; }
       .loader {
         position: fixed; inset: 0; z-index: 100;
         display: grid; place-content: center; justify-items: center; gap: 22px; padding-bottom: 28px;
@@ -34,7 +35,7 @@
         clip-path: inset(0 0 0 0); transition: clip-path 0.62s cubic-bezier(0.76, 0, 0.24, 1);
       }
       html.is-loaded .loader { clip-path: inset(0 0 100% 0); }
-      .loader__name { margin: 0; display: flex; align-items: center; min-height: 1.1em; font: 700 clamp(30px, 4.4vw, 52px) / 1 'Syne Loader', 'Syne', 'Arial Black', sans-serif; letter-spacing: -0.045em; white-space: nowrap; }
+      .loader__name { margin: 0; display: flex; align-items: center; min-height: 1.1em; font: 700 clamp(30px, 4.4vw, 52px) / 1 'Syne', sans-serif; letter-spacing: -0.045em; white-space: nowrap; }
       .loader__caret { width: 2px; height: 0.86em; margin-left: 4px; background: #0b0b0d; opacity: 0; animation: ldblink 0.8s steps(1) infinite; }
       .loader.is-typing .loader__caret { opacity: 1; }
       .loader__line { width: 180px; height: 3px; border-radius: 3px; overflow: hidden; background: rgba(11, 11, 13, 0.1); }
@@ -54,10 +55,14 @@
         var html = document.documentElement, l = document.getElementById('loader');
         var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, seen = false;
         try { seen = sessionStorage.getItem('seenLoader'); sessionStorage.setItem('seenLoader', '1'); } catch (e) {}
-        if (reduce || seen) { l.remove(); html.classList.add('is-loaded', 'no-intro'); return; }
+        if (reduce || seen) {
+          l.remove(); html.classList.add('is-loaded', 'no-intro', 'booting');
+          setTimeout(function () { html.classList.remove('booting'); }, 3000); // never hidden for longer than this
+          return;
+        }
         html.classList.add('has-loader');
         var text = 'Michael Ajibola', word = l.querySelector('.loader__word'), bar = l.querySelector('.loader__line');
-        var font = document.fonts && document.fonts.load ? document.fonts.load('700 52px "Syne Loader"', text) : Promise.resolve();
+        var font = document.fonts && document.fonts.load ? document.fonts.load('700 52px Syne', text) : Promise.resolve();
         Promise.race([font, new Promise(function (r) { setTimeout(r, 900); })]).then(function () {
           l.classList.add('is-typing');
           var t0 = performance.now(), D = 1100;

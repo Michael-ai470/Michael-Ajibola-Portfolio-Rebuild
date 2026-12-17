@@ -1,10 +1,3 @@
-import '@fontsource/syne/600.css';
-import '@fontsource/syne/700.css';
-import '@fontsource/syne/800.css';
-import '@fontsource/montserrat/400.css';
-import '@fontsource/montserrat/500.css';
-import '@fontsource/montserrat/600.css';
-import '@fontsource/montserrat/700.css';
 import './style.css';
 import './sections.css';
 import './results.css';
@@ -18,69 +11,12 @@ import { workMarkup, initWork } from './sections/work.js';
 import { resumeMarkup, contactMarkup, initContactForm } from './sections/resume.js';
 import { resultsMarkup, initResults } from './sections/results.js';
 import { storyMarkup, initStory } from './sections/story.js';
+import { homeMarkup } from './page-home.js';
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 
-const avatars = c.clientAvatars
-  .map((a) =>
-    a.src
-      ? `<img class="avatar" src="${esc(a.src)}" alt="${esc(a.alt || '')}" title="${esc(a.alt || '')}" width="88" height="88" />`
-      : `<span class="avatar avatar--initials" aria-hidden="true">${esc(a.initials)}</span>`,
-  )
-  .join('');
-
-const services = c.services.map((s) => `<li>${esc(s)}</li>`).join('');
-
-document.querySelector('#app').innerHTML = `
-  ${chromeMarkup()}
-
-  <main>
-    <section id="top" class="hero" aria-label="Introduction">
-      <!-- The two name lines sit on either side of the avatar in the stacking order:
-           "Michael" behind the head, "Ajibola" in front of the chest. -->
-      <h1 class="name">
-        <span class="visually-hidden">${esc(c.firstName)} ${esc(c.lastName)}</span>
-        <span class="name__line name__line--1" aria-hidden="true"><span class="name__inner">${esc(c.firstName)}</span></span>
-        <span class="name__line name__line--2" aria-hidden="true"><span class="name__inner">${esc(c.lastName)}</span></span>
-      </h1>
-
-      <!-- Ghost copy in front of the avatar: where the letters cross the bust they turn
-           faint and see-through, so the outfit always shows. Outside the bust the solid
-           line underneath shows through, so the letters read as one. -->
-      <div class="name name--ghost" aria-hidden="true">
-        <span class="name__line name__line--1"><span class="name__inner">${esc(c.firstName)}</span></span>
-        <span class="name__line name__line--2"><span class="name__inner">${esc(c.lastName)}</span></span>
-      </div>
-
-      <button type="button" class="portrait" id="fig" aria-label="${esc(c.firstName)}'s avatar. Click to change the look." aria-expanded="false"><span class="fig-in" id="figIn"></span></button>
-
-      ${wardrobeMarkup}
-
-      <div class="hero__below">
-        <ul class="services services--mobile" aria-label="Services">${services}</ul>
-        <p class="hero__intro">${esc(c.intro)}</p>
-        <a class="cta" href="${esc(c.cta.href)}"><span>${esc(c.cta.label)}</span>${arrowIcon}</a>
-      </div>
-
-      <div class="trust">
-        <div class="trust__avatars">${avatars}</div>
-        <p>${esc(c.trustedBy.before)}<strong>${esc(c.trustedBy.strong)}</strong>${esc(c.trustedBy.after)}</p>
-      </div>
-
-      <ul class="services services--desktop" aria-label="Services">${services}</ul>
-    </section>
-
-    ${workMarkup}
-    ${resultsMarkup(c.results)}
-    ${storyMarkup()}
-    ${resumeMarkup(c.resume)}
-  </main>
-
-  ${contactMarkup(c)}
-
-  <button type="button" class="buddy" id="buddy" aria-label="Back to the avatar"><span class="buddy__in" id="buddyIn"></span><span class="buddy__tip">Dress me up</span></button>
-`;
+document.querySelector('#app').innerHTML = homeMarkup();
 
 // ── Avatar, wardrobe, live logo ─────────────────────────────
 const hero = document.querySelector('.hero');
@@ -138,9 +74,11 @@ function finishLoading() {
 }
 
 if (loader) {
-  // the page's Syne (used by the hero) is asked for by name; fonts.ready alone can resolve too early
+  // every face the page uses is asked for by name (fonts.ready alone can resolve too early), so the
+  // hero is revealed only when all its text can be drawn in the right font
+  const FACES = ['600 16px Syne', '700 16px Syne', '800 16px Syne', '400 16px Montserrat', '500 16px Montserrat', '600 16px Montserrat', '700 16px Montserrat'];
   const fontsReady = document.fonts
-    ? Promise.race([document.fonts.load('700 52px Syne').then(() => document.fonts.ready), new Promise((r) => setTimeout(r, 2500))])
+    ? Promise.race([Promise.all(FACES.map((f) => document.fonts.load(f))).then(() => document.fonts.ready), new Promise((r) => setTimeout(r, 4000))])
     : Promise.resolve();
   const typed = new Promise((r) => (window.__loaderTyped ? r() : addEventListener('loader:typed', r, { once: true })));
   Promise.all([typed, fontsReady.catch(() => {})]).then(() => {
@@ -148,4 +86,6 @@ if (loader) {
     setTimeout(finishLoading, 420); // a beat to read the full name
   });
 }
-// (when the loader was skipped, index.html has already marked the page as loaded)
+// (when the loader was skipped, index.html has already marked the page as loaded and keeps it
+// hidden while it boots; the page is fully drawn now, avatar included, so show it on the next frame)
+requestAnimationFrame(() => document.documentElement.classList.remove('booting'));
