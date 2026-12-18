@@ -238,7 +238,7 @@ export const content = {
   // ── Resume (from the CV) ───────────────────────────────────
   resume: {
     text: 'Web developer and founder, and a Chemical Engineering student at the Federal University of Technology Akure. I lead technical direction at Slazor Limited and run Ajy_KingOfficial and AmmberDev, taking projects from brief to launch: design, code, motion and the client relationship.',
-    cv: '', // TODO: '/cv.pdf' once the updated CV is ready (the button stays hidden until set)
+    cv: '/cv.pdf', // the CV PDF in /public (updated December 2026)
     linkedin: 'https://www.linkedin.com/in/michaelajibola/',
     skills: ['HTML5', 'CSS3', 'JavaScript', 'TypeScript', 'React', 'Tailwind', 'Python', 'Flask', 'GSAP', 'WordPress', 'Git & GitHub', 'Figma', 'SEO'],
     jobs: [

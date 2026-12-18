@@ -14,7 +14,7 @@ export function resumeMarkup(r) {
         <h2 id="resumeH" class="ds-title">${dsTitle('Resume', '04')}</h2>
         <p>${esc(r.text)}</p>
         <div class="btns">
-          ${r.cv ? `<a class="btn dark" href="${esc(r.cv)}" download>Download CV ${arrow}</a>` : ''}
+          ${r.cv ? `<a class="btn dark" href="${esc(r.cv)}" download="Michael-Ajibola-CV.pdf">Download CV ${arrow}</a>` : ''}
           ${r.linkedin ? `<a class="btn line" href="${esc(r.linkedin)}" target="_blank" rel="noopener">LinkedIn ${arrow}</a>` : ''}
         </div>
         <ul class="chips" aria-label="Skills">${r.skills.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>

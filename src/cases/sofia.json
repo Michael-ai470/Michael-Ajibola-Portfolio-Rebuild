@@ -232,7 +232,7 @@
  "reflection": {
   "held_up": "Putting the whole product in one catalogue file. Going from 5 working tools to 29 specified ones was mostly adding dicts and handlers; the menu, grid, forms, pricing lines and dispatch picked them up without template edits. The charge-first, claim-then-refund pattern also held up, and the tests cover the races it exists for: concurrent overdraw, double refunds, completing after a refund.",
   "hard": "Money correctness under retries and races. The webhook, the redirect check and the stale-job sweeper can all touch the same rows, so every write that moves money had to be a conditional update that only one caller can win. Getting the AI layer to fail honestly (refund instead of shipping a hedged document) took more thought than the prompts did.",
-  "next": "Deploy it, and set up the job sweeper cron. Clean up the repo: .env files and __pycache__ were committed, and those secrets need rotating and removing from history. Update DEPLOY.md, which still says payments are stubbed. Replace the placeholder testimonials with real ones or remove them before launch. Wrap the payment status claim and the credit grant in a single transaction. Get a practitioner-verified Nigerian rule set so the tax tools can come off 'soon'."
+  "next": "Get a practitioner-verified Nigerian rule set so the tax tools can come off 'soon', and wrap the payment status claim and the credit grant in a single transaction, so one can never happen without the other."
  },
  "visuals": {
   "catalogue": {
